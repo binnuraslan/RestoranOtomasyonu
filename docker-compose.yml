@@ -1,0 +1,42 @@
+# Restoran Otomasyonu – geliştirme veritabanı
+# Başlatmak için: docker compose up -d
+# Parolalar .env dosyasından okunur (.env.example dosyasını kopyalayarak oluşturun).
+
+name: restoran-otomasyonu
+
+services:
+  postgres:
+    image: postgres:16
+    container_name: restoran-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      TZ: Europe/Istanbul
+    ports:
+      # 5432 başka projelerle çakışmasın diye dışarıya 5433 açılır
+      - "5433:5432"
+    volumes:
+      - restoran-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  pgadmin:
+    image: dpage/pgadmin4
+    container_name: restoran-pgadmin
+    restart: unless-stopped
+    environment:
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_EMAIL}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_PASSWORD}
+    ports:
+      - "5051:80"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  restoran-pgdata:
