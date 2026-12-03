@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\RestoranOtomasyonu.Domain\RestoranOtomasyonu.Domain.csproj" />
+    <ProjectReference Include="..\RestoranOtomasyonu.Business\RestoranOtomasyonu.Business.csproj" />
+  </ItemGroup>
+</Project>

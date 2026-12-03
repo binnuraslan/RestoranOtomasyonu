@@ -1,2 +1,8 @@
 <Solution>
+  <Folder Name="/src/">
+    <Project Path="src/RestoranOtomasyonu.AI/RestoranOtomasyonu.AI.csproj" />
+    <Project Path="src/RestoranOtomasyonu.Business/RestoranOtomasyonu.Business.csproj" />
+    <Project Path="src/RestoranOtomasyonu.DataAccess/RestoranOtomasyonu.DataAccess.csproj" />
+    <Project Path="src/RestoranOtomasyonu.Domain/RestoranOtomasyonu.Domain.csproj" />
+  </Folder>
 </Solution>
