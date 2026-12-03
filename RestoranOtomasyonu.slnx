@@ -6,4 +6,7 @@
     <Project Path="src/RestoranOtomasyonu.Desktop/RestoranOtomasyonu.Desktop.csproj" />
     <Project Path="src/RestoranOtomasyonu.Domain/RestoranOtomasyonu.Domain.csproj" />
   </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/RestoranOtomasyonu.Tests/RestoranOtomasyonu.Tests.csproj" />
+  </Folder>
 </Solution>
