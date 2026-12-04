@@ -1,3 +1,5 @@
+using RestoranOtomasyonu.Domain.Menu;
+using RestoranOtomasyonu.Domain.Ortak;
 using RestoranOtomasyonu.Domain.Personeller;
 
 namespace RestoranOtomasyonu.Tests.Domain;
@@ -25,5 +27,10 @@ internal static class TestVerisi
     public static Yonetici Yonetici()
     {
         return new Yonetici("Binnur", "Aslan", "binnur", "ozet", IseGiris);
+    }
+
+    public static Urun Urun(string ad = "Adana Kebap", decimal fiyat = 320m)
+    {
+        return new Urun(ad, new Kategori("Ana Yemekler", 2), new Para(fiyat), hazirlamaSuresiDakika: 20);
     }
 }
