@@ -1,5 +1,6 @@
 using RestoranOtomasyonu.Domain.Istisnalar;
 using RestoranOtomasyonu.Domain.Ortak;
+using RestoranOtomasyonu.Domain.Siparisler;
 
 namespace RestoranOtomasyonu.Domain.Stok;
 
@@ -67,11 +68,11 @@ public class Malzeme : YumusakSilinebilirVarlik
         return HareketEkle(StokHareketTuru.Giris, PozitifMiktar(miktar), zaman, aciklama);
     }
 
-    /// <summary>Sipariş reçetesi için stoktan düşer.</summary>
+    /// <summary>Sipariş reçetesi için stoktan düşer ve hareketi düşüme yol açan kaleme bağlar.</summary>
     /// <exception cref="StokYetersizIstisnasi">Stok yetmiyorsa; bu durumda hiçbir değişiklik yapılmaz.</exception>
-    public StokHareketi Tuket(decimal miktar, DateTime zaman, string? aciklama = null)
+    public StokHareketi Tuket(decimal miktar, DateTime zaman, string? aciklama = null, SiparisKalemi? siparisKalemi = null)
     {
-        return Cikis(StokHareketTuru.SiparisTuketimi, miktar, zaman, aciklama);
+        return Cikis(StokHareketTuru.SiparisTuketimi, miktar, zaman, aciklama, siparisKalemi);
     }
 
     /// <summary>Bozulan ya da kullanılamaz hâle gelen malzemeyi nedeniyle birlikte stoktan düşer.</summary>
@@ -98,7 +99,7 @@ public class Malzeme : YumusakSilinebilirVarlik
         return $"{Ad} ({Birim.MiktarYaz(MevcutMiktar)})";
     }
 
-    private StokHareketi Cikis(StokHareketTuru tur, decimal miktar, DateTime zaman, string? aciklama)
+    private StokHareketi Cikis(StokHareketTuru tur, decimal miktar, DateTime zaman, string? aciklama, SiparisKalemi? siparisKalemi = null)
     {
         var dusulecek = PozitifMiktar(miktar);
         if (!YeterliMi(dusulecek))
@@ -106,12 +107,12 @@ public class Malzeme : YumusakSilinebilirVarlik
             throw new StokYetersizIstisnasi(this, dusulecek);
         }
 
-        return HareketEkle(tur, -dusulecek, zaman, aciklama);
+        return HareketEkle(tur, -dusulecek, zaman, aciklama, siparisKalemi);
     }
 
-    private StokHareketi HareketEkle(StokHareketTuru tur, decimal isaretliMiktar, DateTime zaman, string? aciklama)
+    private StokHareketi HareketEkle(StokHareketTuru tur, decimal isaretliMiktar, DateTime zaman, string? aciklama, SiparisKalemi? siparisKalemi = null)
     {
-        var hareket = new StokHareketi(this, tur, isaretliMiktar, zaman, aciklama);
+        var hareket = new StokHareketi(this, tur, isaretliMiktar, zaman, aciklama, siparisKalemi);
         _hareketler.Add(hareket);
         MevcutMiktar = hareket.SonrakiMiktar;
         return hareket;

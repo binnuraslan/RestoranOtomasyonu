@@ -1,4 +1,5 @@
 using RestoranOtomasyonu.Domain.Ortak;
+using RestoranOtomasyonu.Domain.Siparisler;
 
 namespace RestoranOtomasyonu.Domain.Stok;
 
@@ -16,7 +17,7 @@ public class StokHareketi : Varlik
     }
 
     /// <summary>Yalnızca <see cref="Malzeme"/> sınıfı hareket oluşturabilir.</summary>
-    internal StokHareketi(Malzeme malzeme, StokHareketTuru tur, decimal miktar, DateTime zaman, string? aciklama)
+    internal StokHareketi(Malzeme malzeme, StokHareketTuru tur, decimal miktar, DateTime zaman, string? aciklama, SiparisKalemi? siparisKalemi = null)
     {
         Malzeme = malzeme;
         MalzemeId = malzeme.Id;
@@ -25,6 +26,8 @@ public class StokHareketi : Varlik
         SonrakiMiktar = malzeme.MevcutMiktar + miktar;
         Zaman = Kontrol.Utc(zaman, "Hareket zamanı");
         Aciklama = Kontrol.IstegeBagliMetin(aciklama, "Açıklama", AciklamaEnUzun);
+        SiparisKalemi = siparisKalemi;
+        SiparisKalemiId = siparisKalemi?.Id;
     }
 
     public int MalzemeId { get; private set; }
@@ -42,4 +45,9 @@ public class StokHareketi : Varlik
     public DateTime Zaman { get; private set; }
 
     public string? Aciklama { get; private set; }
+
+    /// <summary>Sipariş tüketimiyse, düşüme yol açan sipariş kalemi; diğer hareketlerde <c>null</c>.</summary>
+    public int? SiparisKalemiId { get; private set; }
+
+    public SiparisKalemi? SiparisKalemi { get; private set; }
 }
