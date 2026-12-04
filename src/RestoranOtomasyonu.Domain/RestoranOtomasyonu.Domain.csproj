@@ -1,2 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <!-- Domain katmanı hiçbir pakete ve projeye bağımlı değildir. -->
+
+  <ItemGroup>
+    <!-- İç (internal) doğrulama yardımcılarının birim testleriyle sınanabilmesi için -->
+    <InternalsVisibleTo Include="RestoranOtomasyonu.Tests" />
+  </ItemGroup>
 </Project>
