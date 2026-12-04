@@ -1,5 +1,6 @@
 using RestoranOtomasyonu.Domain.Istisnalar;
 using RestoranOtomasyonu.Domain.Menu;
+using RestoranOtomasyonu.Domain.Odemeler;
 using RestoranOtomasyonu.Domain.Ortak;
 using RestoranOtomasyonu.Domain.Personeller;
 using RestoranOtomasyonu.Domain.Salon;
@@ -8,8 +9,8 @@ using RestoranOtomasyonu.Domain.Stok;
 namespace RestoranOtomasyonu.Domain.Siparisler;
 
 /// <summary>
-/// Bir masanın açılışından hesabın kapanmasına kadar olan siparişi. Kalemlerini, indirimini
-/// ve tutar hesabını kendisi yönetir; kurallara aykırı her işlemi istisnayla reddeder.
+/// Bir masanın açılışından hesabın kapanmasına kadar olan siparişi. Kalemlerini, indirimini,
+/// ödemelerini ve tutar hesabını kendisi yönetir; kurallara aykırı her işlemi istisnayla reddeder.
 /// </summary>
 /// <remarks>
 /// Aynı masada aynı anda yalnızca bir açık sipariş olabilir; bu kural iş katmanında denetlenir
@@ -22,6 +23,7 @@ public class Siparis : DenetlenebilirVarlik
     public const int EnFazlaKisi = 50;
 
     private readonly List<SiparisKalemi> _kalemler = [];
+    private readonly List<Odeme> _odemeler = [];
 
     private Siparis()
     {
@@ -83,6 +85,9 @@ public class Siparis : DenetlenebilirVarlik
 
     public IReadOnlyCollection<SiparisKalemi> Kalemler => _kalemler.AsReadOnly();
 
+    /// <summary>Siparişe alınan ödemeler (hesap bölündüyse birden çok).</summary>
+    public IReadOnlyCollection<Odeme> Odemeler => _odemeler.AsReadOnly();
+
     public bool AcikMi => Durum == SiparisDurumu.Acik;
 
     /// <summary>Saklanan tür ve değerden kurulan indirim nesnesi; indirim yoksa <c>null</c>.</summary>
@@ -96,6 +101,11 @@ public class Siparis : DenetlenebilirVarlik
 
     /// <summary>Müşterinin ödeyeceği tutar: ara toplam eksi indirim.</summary>
     public Para ToplamTutar => AraToplam - IndirimTutari;
+
+    public Para OdenenTutar => Para.Topla(_odemeler.Select(o => o.Tutar));
+
+    /// <summary>Hesaptan ödenmesi kalan tutar. Kurallar gereği hiçbir zaman eksiye düşmez.</summary>
+    public Para KalanTutar => ToplamTutar - OdenenTutar;
 
     /// <summary>Henüz mutfağa gönderilmemiş kalem var mı?</summary>
     public bool GonderilmemisKalemVarMi => _kalemler.Exists(k => k.BeklemedeMi);
@@ -131,6 +141,8 @@ public class Siparis : DenetlenebilirVarlik
     {
         AcikOlmali();
         BekleyenKalemOlmali(kalem, "adedi değiştirilemez");
+        var yeniTutar = kalem.BirimFiyat * Kontrol.Aralikta(yeniAdet, 1, SiparisKalemi.EnFazlaAdet, "Adet");
+        AlinanOdemeKorunmali(AraToplam - kalem.Tutar + yeniTutar, Indirim);
         kalem.AdetDegistir(yeniAdet);
     }
 
@@ -140,6 +152,7 @@ public class Siparis : DenetlenebilirVarlik
     {
         AcikOlmali();
         BekleyenKalemOlmali(kalem, "siparişten çıkarılamaz");
+        AlinanOdemeKorunmali(AraToplam - kalem.Tutar, Indirim);
         _kalemler.Remove(kalem);
     }
 
@@ -197,6 +210,7 @@ public class Siparis : DenetlenebilirVarlik
     /// </summary>
     /// <exception cref="YetkisizIslemIstisnasi">Onaylayanın iptal yetkisi yoksa.</exception>
     /// <exception cref="GecersizIslemIstisnasi">Kalem henüz gönderilmemişse (bu durumda <see cref="KalemCikar"/> kullanılır).</exception>
+    /// <exception cref="OdemeTutariAsildiIstisnasi">İptal, hesabı alınmış ödemenin altına düşürecekse.</exception>
     public void GonderilmisKalemiIptalEt(SiparisKalemi kalem, Personel onaylayan, string neden)
     {
         AcikOlmali();
@@ -207,16 +221,24 @@ public class Siparis : DenetlenebilirVarlik
             throw new GecersizIslemIstisnasi($"{kalem} henüz mutfağa gönderilmedi; iptal etmek yerine siparişten çıkarın.");
         }
 
+        if (kalem.IptalEdildiMi)
+        {
+            throw new GecersizIslemIstisnasi($"{kalem} zaten iptal edilmiş.");
+        }
+
+        AlinanOdemeKorunmali(AraToplam - kalem.Tutar, Indirim);
         kalem.IptalEt(neden);
     }
 
     /// <summary>Siparişe yönetici onayıyla indirim uygular; önceki indirimin yerine geçer.</summary>
     /// <exception cref="YetkisizIslemIstisnasi">Uygulayanın indirim yetkisi yoksa.</exception>
+    /// <exception cref="OdemeTutariAsildiIstisnasi">İndirim, hesabı alınmış ödemenin altına düşürecekse.</exception>
     public void IndirimUygula(Indirim indirim, Personel uygulayan, string neden)
     {
         AcikOlmali();
         uygulayan.YetkiKontrolEt(Yetki.IptalVeIndirim);
         var temizNeden = Kontrol.Metin(neden, "İndirim nedeni", NedenEnUzun);
+        AlinanOdemeKorunmali(AraToplam, indirim);
 
         IndirimTuru = indirim.Tur;
         IndirimDegeri = indirim.Deger;
@@ -246,10 +268,16 @@ public class Siparis : DenetlenebilirVarlik
     /// Siparişin tamamını yönetici onayıyla iptal eder: gönderilmemiş kalemler çıkarılır,
     /// gönderilmiş olanlar iptal edilir ve masa boşalır.
     /// </summary>
+    /// <exception cref="GecersizIslemIstisnasi">Siparişe ödeme alınmışsa.</exception>
     public void IptalEt(Personel onaylayan, string neden, DateTime zaman)
     {
         AcikOlmali();
         onaylayan.YetkiKontrolEt(Yetki.IptalVeIndirim);
+        if (_odemeler.Count > 0)
+        {
+            throw new GecersizIslemIstisnasi($"Siparişe {OdenenTutar} ödeme alınmış; ödeme alınmış sipariş iptal edilemez.");
+        }
+
         var temizNeden = Kontrol.Metin(neden, "İptal nedeni", NedenEnUzun);
         var kapanis = Kontrol.Utc(zaman, "İptal zamanı");
 
@@ -262,6 +290,52 @@ public class Siparis : DenetlenebilirVarlik
         IptalNedeni = temizNeden;
         KapanisZamani = kapanis;
         Durum = SiparisDurumu.IptalEdildi;
+    }
+
+    /// <summary>
+    /// Ödeme alır. Ödemeden sonra kalan tutar sıfırlanırsa sipariş otomatik kapanır ve masa boşalır.
+    /// </summary>
+    /// <exception cref="OdemeTutariAsildiIstisnasi">Ödeme kalan tutardan fazlaysa.</exception>
+    /// <exception cref="GecersizIslemIstisnasi">
+    /// Hesabı kapatacak ödeme alınırken henüz mutfağa gönderilmemiş kalem varsa.
+    /// </exception>
+    public void OdemeAl(Odeme odeme)
+    {
+        AcikOlmali();
+        if (odeme.Tutar > KalanTutar)
+        {
+            throw OdemeTutariAsildiIstisnasi.FazlaOdeme(odeme.Tutar, KalanTutar);
+        }
+
+        if (odeme.Tutar == KalanTutar)
+        {
+            KapanabilirOlmali();
+        }
+
+        _odemeler.Add(odeme);
+        if (KalanTutar.SifirMi)
+        {
+            KapanisZamani = odeme.Zaman;
+            Durum = SiparisDurumu.Kapandi;
+        }
+    }
+
+    /// <summary>
+    /// Ödenecek bir şey kalmamış siparişi (ör. %100 indirimle ikram edilen) ödeme almadan kapatır.
+    /// </summary>
+    /// <exception cref="GecersizIslemIstisnasi">Kalan tutar varsa ya da kapatılacak kalem yoksa.</exception>
+    public void OdemesizKapat(Personel kapatan, DateTime zaman)
+    {
+        AcikOlmali();
+        kapatan.YetkiKontrolEt(Yetki.OdemeAlma);
+        if (!KalanTutar.SifirMi)
+        {
+            throw new GecersizIslemIstisnasi($"Siparişin {KalanTutar} ödenmemiş tutarı var.");
+        }
+
+        KapanabilirOlmali();
+        KapanisZamani = Kontrol.Utc(zaman, "Kapanış zamanı");
+        Durum = SiparisDurumu.Kapandi;
     }
 
     /// <summary>
@@ -304,6 +378,29 @@ public class Siparis : DenetlenebilirVarlik
         if (!AcikMi)
         {
             throw new GecersizIslemIstisnasi($"Sipariş açık değil ({Durum.GorunenAd()}); değişiklik yapılamaz.");
+        }
+    }
+
+    private void KapanabilirOlmali()
+    {
+        if (GonderilmemisKalemVarMi)
+        {
+            throw new GecersizIslemIstisnasi("Mutfağa gönderilmemiş kalemler var; hesabı kapatmadan önce gönderin ya da çıkarın.");
+        }
+
+        if (!_kalemler.Exists(k => !k.IptalEdildiMi))
+        {
+            throw new GecersizIslemIstisnasi("Siparişte geçerli kalem yok; boş sipariş kapatılamaz, iptal edilmelidir.");
+        }
+    }
+
+    /// <summary>Bir değişikliğin, hesabı daha önce alınmış ödemelerin altına düşürmesini engeller.</summary>
+    private void AlinanOdemeKorunmali(Para yeniAraToplam, Indirim? indirim)
+    {
+        var yeniToplam = yeniAraToplam - (indirim?.Hesapla(yeniAraToplam) ?? Para.Sifir);
+        if (yeniToplam < OdenenTutar)
+        {
+            throw OdemeTutariAsildiIstisnasi.OdenenAltinaDusme(yeniToplam, OdenenTutar);
         }
     }
 
