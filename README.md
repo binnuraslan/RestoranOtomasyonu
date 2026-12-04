@@ -37,6 +37,20 @@ Desktop ──► Business ──► Domain
    └──► DataAccess ─────────┘
 ```
 
+### Nesne tabanlı tasarım
+
+İş kuralları, verinin sahibi olan sınıfların içinde korunur (zengin domain modeli): özellikler dışarıdan değiştirilemez, her değişiklik doğrulama yapan bir metotla olur.
+
+| OOP kavramı | Projedeki karşılığı |
+|---|---|
+| Kapsülleme | `private set` özellikler; `Siparis.KalemEkle()`, `Malzeme.Tuket()` gibi kural denetleyen metotlar; salt okunur koleksiyonlar |
+| Kalıtım | `Personel` → `Garson`, `Asci`, `Kasiyer`, `Yonetici`; `Odeme` → `NakitOdeme`, `KartOdeme`; `Varlik` → `DenetlenebilirVarlik` → `YumusakSilinebilirVarlik` |
+| Çok biçimlilik | Her personel türünün kendi `Yetkiler` kümesi; `Indirim.Hesapla()` (yüzde / tutar); `Odeme.FisAciklamasi()`; `Personel.Sil()` override |
+| Soyut sınıf ve arayüz | `Personel`, `Odeme`, `Indirim`, `Varlik`; `IDenetlenebilir`, `IYumusakSilinebilir` (açık arayüz uygulamasıyla) |
+| Değer nesnesi ve operatör aşırı yükleme | `Para` (`+`, `-`, `*`, karşılaştırma; negatif olamaz, TL biçiminde yazılır) |
+| Koleksiyonlar ve generic yapılar | `Dictionary` ile sipariş kalemi durum geçiş tablosu ve reçete malzeme ihtiyacı; `FrozenSet<Yetki>`; `IReadOnlyCollection<T>` |
+| İstisna yönetimi | `IsKuraliIstisnasi` temel sınıfından türeyen `StokYetersizIstisnasi`, `YetkisizIslemIstisnasi`, `RezervasyonCakismasiIstisnasi` vb. |
+
 Tüm NuGet paket sürümleri `Directory.Packages.props` dosyasında merkezi olarak, ortak derleme ayarları `Directory.Build.props` dosyasında tutulur.
 
 ## Kurulum ve çalıştırma
