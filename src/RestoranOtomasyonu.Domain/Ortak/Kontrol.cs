@@ -66,6 +66,17 @@ internal static class Kontrol
         return deger;
     }
 
+    /// <summary>Ondalık basamak sayısını sınırlar (ör. stok miktarları en fazla 3 basamak: 0,125 kg).</summary>
+    public static decimal EnFazlaOndalik(decimal deger, int basamak, string alanAdi)
+    {
+        if (decimal.Round(deger, basamak) != deger)
+        {
+            throw new GecersizDegerIstisnasi(alanAdi, $"{alanAdi} en fazla {basamak} ondalık basamak içerebilir.");
+        }
+
+        return deger;
+    }
+
     public static int Aralikta(int deger, int enKucuk, int enBuyuk, string alanAdi)
     {
         if (deger < enKucuk || deger > enBuyuk)
