@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.EntityFrameworkCore.Metadata;
 using RestoranOtomasyonu.DataAccess.Donusturuculer;
 using RestoranOtomasyonu.Domain.Menu;
@@ -17,10 +18,19 @@ namespace RestoranOtomasyonu.DataAccess;
 /// Tablo ayrıntıları <c>Yapilandirmalar</c> klasöründeki sınıflarda, tür bazlı ortak kurallar
 /// (para, enum, eşzamanlılık) ise burada tanımlanır.
 /// </summary>
-public class RestoranDbContext(DbContextOptions<RestoranDbContext> secenekler) : DbContext(secenekler)
+public class RestoranDbContext : DbContext
 {
     /// <summary>İyimser eşzamanlılık için her tabloya eşlenen PostgreSQL <c>xmin</c> sistem sütununun özellik adı.</summary>
     public const string SurumOzelligi = "Surum";
+
+    public RestoranDbContext(DbContextOptions<RestoranDbContext> secenekler)
+        : base(secenekler)
+    {
+        // Silinen bir kaydın bağlı kayıtları, silme işlemi kaydedilene kadar silinmiş sayılmaz.
+        // Böylece yumuşak silinen bir ürün, DenetimInterceptor onu "silindi" olarak işaretlemeden
+        // önce reçetesini ve fiyat geçmişini yanlışlıkla silmiş olmaz.
+        ChangeTracker.CascadeDeleteTiming = CascadeTiming.OnSaveChanges;
+    }
 
     public DbSet<Personel> Personeller => Set<Personel>();
 
