@@ -49,6 +49,12 @@ public sealed class UnitOfWork(RestoranDbContext baglam) : IUnitOfWork
         {
             throw new VeriButunluguIstisnasi(MesajBul(pg), pg.ConstraintName, hata);
         }
+        catch (PostgresException pg)
+        {
+            // Ertelenmiş (deferred) tetikleyiciler işlem onaylanırken (commit) çalışır;
+            // bu aşamadaki hatalar EF Core tarafından sarmalanmadan gelir.
+            throw new VeriButunluguIstisnasi(MesajBul(pg), pg.ConstraintName, pg);
+        }
     }
 
     private static string MesajBul(PostgresException hata)
