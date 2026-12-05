@@ -1,0 +1,30 @@
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using RestoranOtomasyonu.DataAccess.Depolar;
+using RestoranOtomasyonu.DataAccess.Interceptorlar;
+using RestoranOtomasyonu.Domain.Veri;
+
+namespace RestoranOtomasyonu.DataAccess;
+
+/// <summary>Veri erişim katmanının bağımlılık enjeksiyonu (DI) kayıtları.</summary>
+public static class ServisKayitlari
+{
+    /// <summary>
+    /// Bağlamı, depoları ve Unit of Work'ü kaydeder. Uygulama yalnızca bu metodu çağırır;
+    /// hangi sınıfların kullanıldığını bilmez.
+    /// </summary>
+    public static IServiceCollection AddVeriErisimi(this IServiceCollection servisler, string baglantiDizesi)
+    {
+        servisler.TryAddSingleton(TimeProvider.System);
+        servisler.AddSingleton<DenetimInterceptor>();
+
+        servisler.AddDbContext<RestoranDbContext>((saglayici, secenekler) =>
+            VeriErisimiAyarlari.Yapilandir(secenekler, baglantiDizesi)
+                .AddInterceptors(saglayici.GetRequiredService<DenetimInterceptor>()));
+
+        servisler.AddScoped(typeof(IDepo<>), typeof(Depo<>));
+        servisler.AddScoped<IUnitOfWork, UnitOfWork>();
+        return servisler;
+    }
+}

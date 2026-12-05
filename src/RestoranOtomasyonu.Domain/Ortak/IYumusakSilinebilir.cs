@@ -3,7 +3,7 @@ namespace RestoranOtomasyonu.Domain.Ortak;
 /// <summary>
 /// Silindiğinde veritabanından kaldırılmayıp yalnızca "silindi" olarak işaretlenen kayıtları tanımlar.
 /// Böylece silinen bir ürün geçmiş siparişlerde ve raporlarda görünmeye devam eder.
-/// Silinmiş kayıtlar sorgularda genel bir filtreyle otomatik gizlenir.
+/// Silinmiş kayıtlar listeleme ve aramalarda gizlenir (bkz. <see cref="Veri.IDepo{T}"/>).
 /// </summary>
 public interface IYumusakSilinebilir
 {
