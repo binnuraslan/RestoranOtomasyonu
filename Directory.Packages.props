@@ -20,6 +20,11 @@
     <PackageVersion Include="Bogus" Version="35.6.5" />
   </ItemGroup>
 
+  <ItemGroup Label="Uygulama altyapısı (DI, yapılandırma, user-secrets)">
+    <PackageVersion Include="Microsoft.Extensions.Hosting" Version="10.0.15" />
+    <PackageVersion Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.15" />
+  </ItemGroup>
+
   <ItemGroup Label="Test">
     <PackageVersion Include="coverlet.collector" Version="6.0.4" />
     <PackageVersion Include="Microsoft.Extensions.TimeProvider.Testing" Version="10.11.1" />

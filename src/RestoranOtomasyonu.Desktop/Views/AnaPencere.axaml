@@ -1,0 +1,15 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:RestoranOtomasyonu.Desktop.ViewModels"
+        x:Class="RestoranOtomasyonu.Desktop.Views.AnaPencere"
+        x:DataType="vm:AnaPencereViewModel"
+        Icon="/Assets/avalonia-logo.ico"
+        Title="{Binding Baslik}"
+        Width="1280" Height="800"
+        MinWidth="960" MinHeight="640"
+        WindowStartupLocation="CenterScreen">
+
+    <!-- Gösterilen sayfa; ViewModel'e karşılık gelen görünümü ViewLocator bulur -->
+    <ContentControl Content="{Binding Icerik}" />
+
+</Window>

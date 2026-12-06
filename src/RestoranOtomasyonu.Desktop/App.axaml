@@ -3,13 +3,77 @@
              x:Class="RestoranOtomasyonu.Desktop.App"
              xmlns:local="using:RestoranOtomasyonu.Desktop"
              RequestedThemeVariant="Default">
-             <!-- "Default" ThemeVariant follows system theme variant. "Dark" or "Light" are other available options. -->
+             <!-- "Default" sistemin açık/koyu temasını izler -->
 
     <Application.DataTemplates>
         <local:ViewLocator />
     </Application.DataTemplates>
 
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.ThemeDictionaries>
+                <ResourceDictionary x:Key="Light">
+                    <SolidColorBrush x:Key="KartArkaPlani" Color="#F7F7F8" />
+                    <SolidColorBrush x:Key="KartKenari" Color="#E1E1E4" />
+                </ResourceDictionary>
+                <ResourceDictionary x:Key="Dark">
+                    <SolidColorBrush x:Key="KartArkaPlani" Color="#2A2A2D" />
+                    <SolidColorBrush x:Key="KartKenari" Color="#3C3C40" />
+                </ResourceDictionary>
+            </ResourceDictionary.ThemeDictionaries>
+            <SolidColorBrush x:Key="HataRengi" Color="#D13438" />
+            <SolidColorBrush x:Key="HataArkaPlani" Color="#D13438" Opacity="0.08" />
+            <FontFamily x:Key="EsGenislikliYazi">Menlo, Consolas, monospace</FontFamily>
+        </ResourceDictionary>
+    </Application.Resources>
+
     <Application.Styles>
         <FluentTheme />
+
+        <Style Selector="TextBlock.marka">
+            <Setter Property="FontSize" Value="32" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <Style Selector="TextBlock.kart-baslik">
+            <Setter Property="FontSize" Value="18" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <Style Selector="TextBlock.ikincil">
+            <Setter Property="Opacity" Value="0.75" />
+        </Style>
+        <Style Selector="TextBlock.ipucu">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Opacity" Value="0.65" />
+        </Style>
+
+        <Style Selector="Border.kart">
+            <Setter Property="Padding" Value="20" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Background" Value="{DynamicResource KartArkaPlani}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource KartKenari}" />
+        </Style>
+        <Style Selector="Border.kart.hata">
+            <Setter Property="Background" Value="{StaticResource HataArkaPlani}" />
+            <Setter Property="BorderBrush" Value="{StaticResource HataRengi}" />
+        </Style>
+
+        <Style Selector="TextBox.komut">
+            <Setter Property="FontFamily" Value="{StaticResource EsGenislikliYazi}" />
+            <Setter Property="FontSize" Value="12" />
+        </Style>
+
+        <!-- İlk kurulumdaki büyük seçenek kartları -->
+        <Style Selector="Button.secenek">
+            <Setter Property="Padding" Value="20" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="VerticalAlignment" Value="Stretch" />
+            <Setter Property="Background" Value="{DynamicResource KartArkaPlani}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource KartKenari}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="HorizontalContentAlignment" Value="Left" />
+            <Setter Property="VerticalContentAlignment" Value="Top" />
+        </Style>
     </Application.Styles>
 </Application>

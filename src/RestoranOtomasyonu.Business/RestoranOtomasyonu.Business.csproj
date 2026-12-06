@@ -1,5 +1,10 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
+    <!-- Yalnızca servis kayıt arayüzleri (IServiceCollection); DI kapsayıcısının kendisi uygulamadadır -->
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\RestoranOtomasyonu.Domain\RestoranOtomasyonu.Domain.csproj" />
   </ItemGroup>
 </Project>

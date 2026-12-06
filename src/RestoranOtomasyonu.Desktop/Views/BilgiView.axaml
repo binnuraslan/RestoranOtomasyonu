@@ -1,0 +1,33 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:RestoranOtomasyonu.Desktop.ViewModels"
+             x:Class="RestoranOtomasyonu.Desktop.Views.BilgiView"
+             x:DataType="vm:BilgiViewModel">
+
+    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Width="600" Spacing="16">
+        <TextBlock Text="{Binding Baslik}" Classes="marka" HorizontalAlignment="Center" />
+        <TextBlock Text="{Binding Aciklama}" TextWrapping="Wrap" TextAlignment="Center" />
+
+        <Border Classes="kart" IsVisible="{Binding DemoHesaplariVar}">
+            <StackPanel Spacing="10">
+                <TextBlock Text="Demo hesapları" Classes="kart-baslik" />
+                <ItemsControl ItemsSource="{Binding DemoHesaplari}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:DemoHesabi">
+                            <Grid ColumnDefinitions="110,130,*" Margin="0,5">
+                                <TextBlock Grid.Column="0" Text="{Binding Rol}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                <SelectableTextBlock Grid.Column="1" Text="{Binding KullaniciAdi}" FontFamily="{StaticResource EsGenislikliYazi}" VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="2" Text="{Binding Yetkiler}" Classes="ikincil" TextWrapping="Wrap" VerticalAlignment="Center" />
+                            </Grid>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                    <TextBlock Text="Tüm hesapların parolası:" Classes="ikincil" VerticalAlignment="Center" />
+                    <SelectableTextBlock Text="{Binding DemoParolasi}" FontFamily="{StaticResource EsGenislikliYazi}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                </StackPanel>
+            </StackPanel>
+        </Border>
+    </StackPanel>
+
+</UserControl>
