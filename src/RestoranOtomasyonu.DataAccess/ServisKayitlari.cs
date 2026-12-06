@@ -3,6 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using RestoranOtomasyonu.DataAccess.Depolar;
 using RestoranOtomasyonu.DataAccess.Interceptorlar;
+using RestoranOtomasyonu.DataAccess.OrnekVeri;
 using RestoranOtomasyonu.Domain.Veri;
 
 namespace RestoranOtomasyonu.DataAccess;
@@ -25,6 +26,7 @@ public static class ServisKayitlari
 
         servisler.AddScoped(typeof(IDepo<>), typeof(Depo<>));
         servisler.AddScoped<IUnitOfWork, UnitOfWork>();
+        servisler.AddScoped<IOrnekVeriYukleyici, OrnekVeriYukleyici>();
         return servisler;
     }
 }
