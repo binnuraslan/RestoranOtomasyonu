@@ -15,6 +15,12 @@ public static class YerelSaat
         return TimeZoneInfo.ConvertTimeFromUtc(Kontrol.Utc(utc, "Zaman"), Turkiye);
     }
 
+    /// <summary>Türkiye saatiyle verilen zamanı veritabanında saklanacak UTC zamana çevirir.</summary>
+    public static DateTime UtcyeCevir(DateTime yerel)
+    {
+        return TimeZoneInfo.ConvertTimeToUtc(DateTime.SpecifyKind(yerel, DateTimeKind.Unspecified), Turkiye);
+    }
+
     /// <summary>Zaman aralığını "04.12.2026 19:00–21:00" biçiminde yazar.</summary>
     public static string AralikYaz(DateTime baslangicUtc, DateTime bitisUtc)
     {

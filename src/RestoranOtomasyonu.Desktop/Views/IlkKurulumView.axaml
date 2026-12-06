@@ -1,0 +1,91 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:RestoranOtomasyonu.Desktop.ViewModels"
+             x:Class="RestoranOtomasyonu.Desktop.Views.IlkKurulumView"
+             x:DataType="vm:IlkKurulumViewModel">
+
+    <ScrollViewer>
+        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Width="720" Spacing="20" Margin="24">
+            <StackPanel Spacing="4" HorizontalAlignment="Center">
+                <TextBlock Text="{Binding RestoranAdi}" Classes="marka" HorizontalAlignment="Center" />
+                <TextBlock Text="İlk kurulum" Classes="ikincil" HorizontalAlignment="Center" />
+            </StackPanel>
+
+            <Border Classes="kart hata" IsVisible="{Binding HataVar}">
+                <TextBlock Text="{Binding HataMesaji}" TextWrapping="Wrap" />
+            </Border>
+
+            <!-- 1. Seçim -->
+            <StackPanel Spacing="12" IsVisible="{Binding SecimAdimi}">
+                <TextBlock Text="Veritabanı boş. Nasıl başlamak istersiniz?" HorizontalAlignment="Center" />
+                <UniformGrid Columns="2">
+                    <Button Classes="secenek" Margin="0,0,8,0" Command="{Binding OrnekVeriyleBaslaCommand}">
+                        <StackPanel Spacing="8">
+                            <TextBlock Text="Örnek veriyle başla" Classes="kart-baslik" />
+                            <TextBlock TextWrapping="Wrap" Classes="ikincil"
+                                       Text="Menü, 20 masa, 12 personel ve son üç ayın siparişleri, rezervasyonları ve stok hareketleriyle çalışan bir restoran. Denemek ve tanıtmak için uygundur." />
+                        </StackPanel>
+                    </Button>
+                    <Button Classes="secenek" Margin="8,0,0,0" Command="{Binding YoneticiFormunuAcCommand}">
+                        <StackPanel Spacing="8">
+                            <TextBlock Text="Boş başla" Classes="kart-baslik" />
+                            <TextBlock TextWrapping="Wrap" Classes="ikincil"
+                                       Text="Yalnızca sizin yönetici hesabınız oluşturulur. Menüyü, masaları ve personeli kendiniz tanımlarsınız." />
+                        </StackPanel>
+                    </Button>
+                </UniformGrid>
+            </StackPanel>
+
+            <!-- 2. Yönetici hesabı -->
+            <Border Classes="kart" IsVisible="{Binding FormAdimi}">
+                <StackPanel Spacing="12">
+                    <TextBlock Text="Yönetici hesabı" Classes="kart-baslik" />
+                    <Grid ColumnDefinitions="*,16,*" RowDefinitions="Auto,Auto">
+                        <StackPanel Grid.Column="0" Spacing="4">
+                            <Label Content="Ad" Target="{Binding #AdKutusu}" />
+                            <TextBox x:Name="AdKutusu" Text="{Binding Ad}" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="2" Spacing="4">
+                            <Label Content="Soyad" Target="{Binding #SoyadKutusu}" />
+                            <TextBox x:Name="SoyadKutusu" Text="{Binding Soyad}" />
+                        </StackPanel>
+                    </Grid>
+                    <StackPanel Spacing="4">
+                        <Label Content="Kullanıcı adı" Target="{Binding #KullaniciAdiKutusu}" />
+                        <TextBox x:Name="KullaniciAdiKutusu" Text="{Binding KullaniciAdi}" />
+                        <TextBlock Text="3–30 karakter; küçük harf, rakam, nokta ve alt çizgi." Classes="ipucu" />
+                    </StackPanel>
+                    <Grid ColumnDefinitions="*,16,*">
+                        <StackPanel Grid.Column="0" Spacing="4">
+                            <Label Content="Parola" Target="{Binding #ParolaKutusu}" />
+                            <TextBox x:Name="ParolaKutusu" Text="{Binding Parola}" PasswordChar="•" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="2" Spacing="4">
+                            <Label Content="Parola (tekrar)" Target="{Binding #ParolaTekrarKutusu}" />
+                            <TextBox x:Name="ParolaTekrarKutusu" Text="{Binding ParolaTekrar}" PasswordChar="•" />
+                        </StackPanel>
+                    </Grid>
+                    <TextBlock Text="En az 8 karakter; en az bir harf ve bir rakam." Classes="ipucu" />
+                    <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+                        <Button Content="Geri" Command="{Binding SecimeDonCommand}" />
+                        <Button Content="Hesabı oluştur" Classes="accent" IsDefault="True"
+                                Command="{Binding YoneticiyiOlusturCommand}" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- 3. Örnek veri yükleniyor -->
+            <Border Classes="kart" IsVisible="{Binding YuklemeAdimi}">
+                <StackPanel Spacing="10">
+                    <TextBlock Text="Örnek veri yükleniyor" Classes="kart-baslik" />
+                    <ProgressBar Value="{Binding Yuzde}" Maximum="100" />
+                    <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Text="{Binding AsamaMetni}" Classes="ikincil" />
+                        <TextBlock Grid.Column="1" Text="{Binding YuzdeMetni}" FontWeight="SemiBold" />
+                    </Grid>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+
+</UserControl>

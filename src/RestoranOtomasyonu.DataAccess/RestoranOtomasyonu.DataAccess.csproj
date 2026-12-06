@@ -2,6 +2,8 @@
   <ItemGroup>
     <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" />
     <PackageReference Include="EFCore.NamingConventions" />
+    <!-- Örnek veri için gerçekçi Türkçe ad, soyad ve e-posta üretimi -->
+    <PackageReference Include="Bogus" />
     <!-- Yalnızca migration oluşturmak için (dotnet ef); uygulamayla dağıtılmaz -->
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" PrivateAssets="all" />
   </ItemGroup>

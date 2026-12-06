@@ -1,0 +1,33 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:RestoranOtomasyonu.Desktop.ViewModels"
+             x:Class="RestoranOtomasyonu.Desktop.Views.BaslangicView"
+             x:DataType="vm:BaslangicViewModel">
+
+    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Width="560" Spacing="16">
+        <TextBlock Text="{Binding RestoranAdi}" Classes="marka" HorizontalAlignment="Center" />
+
+        <!-- Hazırlanıyor -->
+        <StackPanel Spacing="10" IsVisible="{Binding BaslatCommand.IsRunning}">
+            <ProgressBar IsIndeterminate="True" />
+            <TextBlock Text="Veritabanı hazırlanıyor…" HorizontalAlignment="Center" Classes="ikincil" />
+        </StackPanel>
+
+        <!-- Hata ve çözüm yolu -->
+        <Border Classes="kart hata" IsVisible="{Binding HataVar}">
+            <StackPanel Spacing="12">
+                <TextBlock Text="{Binding Hata.Baslik}" Classes="kart-baslik" />
+                <TextBlock Text="{Binding Hata.Aciklama}" TextWrapping="Wrap" />
+                <TextBox Text="{Binding Hata.Komut, Mode=OneWay}"
+                         IsVisible="{Binding Hata.Komut, Converter={x:Static ObjectConverters.IsNotNull}}"
+                         IsReadOnly="True" TextWrapping="Wrap" Classes="komut" />
+                <Expander Header="Teknik ayrıntı" HorizontalAlignment="Stretch">
+                    <SelectableTextBlock Text="{Binding Hata.TeknikAyrinti}" TextWrapping="Wrap" FontSize="12" />
+                </Expander>
+                <Button Content="Tekrar dene" Classes="accent" HorizontalAlignment="Right"
+                        Command="{Binding BaslatCommand}" />
+            </StackPanel>
+        </Border>
+    </StackPanel>
+
+</UserControl>

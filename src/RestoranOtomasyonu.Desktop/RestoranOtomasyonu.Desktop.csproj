@@ -3,6 +3,9 @@
     <OutputType>WinExe</OutputType>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+    <!-- Bağlantı dizesi ve API anahtarı gibi gizli bilgiler repoda değil, kullanıcının makinesinde
+         (~/.microsoft/usersecrets/<bu kimlik>/secrets.json) tutulur: dotnet user-secrets set ... -->
+    <UserSecretsId>ruhirevan-restoran-otomasyonu</UserSecretsId>
   </PropertyGroup>
 
   <ItemGroup>
@@ -19,6 +22,8 @@
       <PrivateAssets Condition="'$(Configuration)' != 'Debug'">All</PrivateAssets>
     </PackageReference>
     <PackageReference Include="CommunityToolkit.Mvvm" />
+    <!-- DI kapsayıcısı, yapılandırma (user-secrets, ortam değişkenleri) ve günlükleme -->
+    <PackageReference Include="Microsoft.Extensions.Hosting" />
   </ItemGroup>
 
   <ItemGroup>
