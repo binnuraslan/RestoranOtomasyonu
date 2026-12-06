@@ -68,11 +68,13 @@ Gerekenler: .NET 10 SDK ve Docker.
    PostgreSQL `localhost:5433`, pgAdmin `http://localhost:5051` adresinde çalışır.
 4. Uygulamanın veritabanı bağlantı dizesini kaydedin. Parola repoya girmesin diye bağlantı dizesi
    [user-secrets](https://learn.microsoft.com/aspnet/core/security/app-secrets) ile yalnızca sizin bilgisayarınızda tutulur.
-   `Username` ve `Password` değerleri `.env` dosyasındaki `POSTGRES_USER` ve `POSTGRES_PASSWORD` ile aynı olmalıdır:
+   Proje klasöründe çalıştırılan aşağıdaki komut kullanıcı adı ve parolayı `.env` dosyasından kendisi okur:
 
    ```
-   dotnet user-secrets set "ConnectionStrings:Restoran" "Host=localhost;Port=5433;Database=restoran;Username=restoran;Password=PAROLA" --project src/RestoranOtomasyonu.Desktop
+   set -a; . ./.env; set +a; dotnet user-secrets set "ConnectionStrings:Restoran" "Host=localhost;Port=5433;Database=$POSTGRES_DB;Username=$POSTGRES_USER;Password=$POSTGRES_PASSWORD" --project src/RestoranOtomasyonu.Desktop
    ```
+
+   Ortam değişkeni (`ConnectionStrings__Restoran`) verilirse user-secrets'taki değerin yerine o kullanılır.
 
 5. `RestoranOtomasyonu.slnx` dosyasını Rider ile açıp `RestoranOtomasyonu.Desktop` projesini çalıştırın ya da komut satırından:
 

@@ -31,9 +31,10 @@ public sealed class VeritabaniHazirlayici(
     IServiceScopeFactory kapsamlar,
     ILogger<VeritabaniHazirlayici> gunluk)
 {
+    /// <summary>Bilgileri .env dosyasından kendisi okuyan komut; parolanın elle yazılmasına gerek kalmaz.</summary>
     private const string BaglantiDizesiKomutu =
-        "dotnet user-secrets set \"ConnectionStrings:Restoran\" " +
-        "\"Host=localhost;Port=5433;Database=restoran;Username=restoran;Password=<.env'deki POSTGRES_PASSWORD>\" " +
+        "set -a; . ./.env; set +a; dotnet user-secrets set \"ConnectionStrings:Restoran\" " +
+        "\"Host=localhost;Port=5433;Database=$POSTGRES_DB;Username=$POSTGRES_USER;Password=$POSTGRES_PASSWORD\" " +
         "--project src/RestoranOtomasyonu.Desktop";
 
     public async Task<BaslangicSonucu> HazirlaAsync(CancellationToken iptal = default)
@@ -42,8 +43,8 @@ public sealed class VeritabaniHazirlayici(
         {
             return BaslangicSonucu.Hatali(new BaslangicHatasi(
                 "Veritabanı bağlantı bilgisi bulunamadı",
-                "Bağlantı dizesi güvenlik nedeniyle repoda tutulmaz. Proje klasöründe aşağıdaki komutu, " +
-                ".env dosyanızdaki kullanıcı adı ve parolayla çalıştırıp tekrar deneyin.",
+                "Bağlantı dizesi güvenlik nedeniyle repoda tutulmaz. Proje klasöründe aşağıdaki komutu çalıştırıp " +
+                "tekrar deneyin; komut kullanıcı adı ve parolayı .env dosyasından kendisi okur.",
                 BaglantiDizesiKomutu,
                 "ConnectionStrings:Restoran yapılandırmada (user-secrets, ortam değişkeni) tanımlı değil."));
         }
@@ -59,8 +60,19 @@ public sealed class VeritabaniHazirlayici(
         }
         catch (Exception hata) when (hata is not OperationCanceledException)
         {
-            gunluk.LogError(hata, "Veritabanı hazırlanamadı");
-            return BaslangicSonucu.Hatali(Siniflandir(hata));
+            var sonuc = Siniflandir(hata);
+            if (sonuc.Komut is null)
+            {
+                // Beklenmeyen hata: ayrıntısıyla kaydedilir.
+                gunluk.LogError(hata, "Veritabanı hazırlanamadı");
+            }
+            else
+            {
+                // Nedeni ve çözümü bilinen yapılandırma sorunu: ekranda zaten anlatılıyor.
+                gunluk.LogWarning("{Baslik}: {Mesaj}", sonuc.Baslik, hata.Message);
+            }
+
+            return BaslangicSonucu.Hatali(sonuc);
         }
     }
 
@@ -71,7 +83,7 @@ public sealed class VeritabaniHazirlayici(
             PostgresException { SqlState: PostgresErrorCodes.InvalidPassword or PostgresErrorCodes.InvalidAuthorizationSpecification } => new(
                 "Veritabanı kullanıcı adı ya da parolası kabul edilmedi",
                 "user-secrets'taki kullanıcı adı ve parola, .env dosyasındaki POSTGRES_USER ve POSTGRES_PASSWORD ile aynı olmalı. " +
-                "Bağlantı dizesini doğru bilgilerle yeniden kaydedin.",
+                "Proje klasöründe aşağıdaki komutla bağlantı dizesini .env'deki bilgilerle yeniden kaydedin.",
                 BaglantiDizesiKomutu,
                 hata.Message),
 
