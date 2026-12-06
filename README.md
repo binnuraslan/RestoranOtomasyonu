@@ -66,12 +66,59 @@ Gerekenler: .NET 10 SDK ve Docker.
    ```
 
    PostgreSQL `localhost:5433`, pgAdmin `http://localhost:5051` adresinde çalışır.
-4. `RestoranOtomasyonu.slnx` dosyasını Rider veya Visual Studio ile açıp `RestoranOtomasyonu.Desktop` projesini çalıştırın.
+4. Uygulamanın veritabanı bağlantı dizesini kaydedin. Parola repoya girmesin diye bağlantı dizesi
+   [user-secrets](https://learn.microsoft.com/aspnet/core/security/app-secrets) ile yalnızca sizin bilgisayarınızda tutulur.
+   `Username` ve `Password` değerleri `.env` dosyasındaki `POSTGRES_USER` ve `POSTGRES_PASSWORD` ile aynı olmalıdır:
 
-Komut satırından:
+   ```
+   dotnet user-secrets set "ConnectionStrings:Restoran" "Host=localhost;Port=5433;Database=restoran;Username=restoran;Password=PAROLA" --project src/RestoranOtomasyonu.Desktop
+   ```
+
+5. `RestoranOtomasyonu.slnx` dosyasını Rider ile açıp `RestoranOtomasyonu.Desktop` projesini çalıştırın ya da komut satırından:
+
+   ```
+   dotnet run --project src/RestoranOtomasyonu.Desktop
+   ```
+
+Uygulama açılırken veritabanı tablolarını kendisi oluşturur (EF Core migration). Bağlantı dizesi eksikse,
+Docker kapalıysa ya da parola yanlışsa hatanın nedenini ve çözüm komutunu gösterir.
+
+### İlk açılış
+
+Veritabanı boşsa uygulama iki seçenek sunar:
+
+- **Örnek veriyle başla:** "Ruh-i Revan" adlı bir Türk mutfağı restoranı yaklaşık 15 saniyede hazırlanır:
+  6 kategoride 33 ürün (reçeteleri ve alerjenleriyle), 42 malzeme ve 5 tedarikçi, 3 bölgede 20 masa,
+  12 personel, 150 müşteri; son 90 günün yaklaşık 5.500 siparişi, ödemeleri, rezervasyonları ve stok hareketleri;
+  bugün açık olan dört masa ve gelecek haftanın rezervasyonları.
+- **Boş başla:** Yalnızca sizin yönetici hesabınız oluşturulur.
+
+Örnek veri sabit bir tohumla üretildiği için her kurulumda aynıdır. Kayıtlar doğrudan tabloya yazılmaz;
+her sipariş, ödeme ve stok hareketi Domain sınıflarının kendi metotlarıyla oluşturulur, böylece örnek veri de
+iş kurallarına uyar (stok eksiye düşmez, ödeme hesabı aşmaz, rezervasyonlar çakışmaz).
+
+Örnek verideki demo hesapları (hepsinin parolası `Ruhirevan2026`):
+
+| Rol | Kullanıcı adı | Yetkiler |
+|---|---|---|
+| Yönetici | `yonetici` | Tüm işlemler ve raporlar |
+| Garson | `garson` | Masa, sipariş ve rezervasyon |
+| Aşçı | `asci` | Mutfak ekranı |
+| Kasiyer | `kasiyer` | Ödeme ve rezervasyon |
+
+Veritabanını sıfırlayıp ilk açılışı yeniden görmek için:
 
 ```
-dotnet run --project src/RestoranOtomasyonu.Desktop
+docker compose down -v && docker compose up -d
+```
+
+### Geliştirme
+
+Migration oluşturmak için gereken `dotnet-ef` aracı depodaki araç listesinde tanımlıdır:
+
+```
+dotnet tool restore
+dotnet ef migrations add MigrationAdi --project src/RestoranOtomasyonu.DataAccess
 ```
 
 ## Testler
