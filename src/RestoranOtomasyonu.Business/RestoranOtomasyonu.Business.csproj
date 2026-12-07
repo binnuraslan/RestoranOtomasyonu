@@ -5,6 +5,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- Testler oturumu parola doğrulamadan açabilsin diye (Oturum.Baslat internal) -->
+    <InternalsVisibleTo Include="RestoranOtomasyonu.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\RestoranOtomasyonu.Domain\RestoranOtomasyonu.Domain.csproj" />
   </ItemGroup>
 </Project>

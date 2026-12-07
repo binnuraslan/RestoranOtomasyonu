@@ -18,14 +18,23 @@ public enum Yetki
     /// <summary>Mutfağa gitmiş kalemi ya da siparişi iptal etme, indirim uygulama.</summary>
     IptalVeIndirim,
 
+    /// <summary>Açık bir masayı başka bir garsona devretme.</summary>
+    MasaDevri,
+
     /// <summary>Kategori, ürün, fiyat, alerjen ve reçete tanımları.</summary>
     MenuYonetimi,
 
     /// <summary>Malzeme, tedarikçi, stok girişi, fire ve sayım.</summary>
     StokYonetimi,
 
-    /// <summary>Personel ekleme, düzenleme ve pasifleştirme.</summary>
+    /// <summary>Bölge ve masa tanımları (salon düzeni).</summary>
+    SalonYonetimi,
+
+    /// <summary>Personel ekleme, düzenleme, pasifleştirme ve parola sıfırlama.</summary>
     PersonelYonetimi,
+
+    /// <summary>Kritik işlemlerin kaydını (kim, ne zaman, ne yaptı) görüntüleme.</summary>
+    IslemGunlugu,
 
     /// <summary>Müşteri ve rezervasyon işlemleri.</summary>
     RezervasyonYonetimi,
@@ -49,9 +58,12 @@ public static class YetkiUzantilari
             Yetki.MutfakIslemleri => "Mutfak işlemleri",
             Yetki.OdemeAlma => "Ödeme alma",
             Yetki.IptalVeIndirim => "İptal ve indirim",
+            Yetki.MasaDevri => "Masa devri",
             Yetki.MenuYonetimi => "Menü yönetimi",
             Yetki.StokYonetimi => "Stok yönetimi",
+            Yetki.SalonYonetimi => "Salon yönetimi",
             Yetki.PersonelYonetimi => "Personel yönetimi",
+            Yetki.IslemGunlugu => "İşlem günlüğü",
             Yetki.RezervasyonYonetimi => "Rezervasyon yönetimi",
             Yetki.Raporlar => "Raporlar",
             Yetki.YapayZekaAsistani => "Yapay zeka asistanı",

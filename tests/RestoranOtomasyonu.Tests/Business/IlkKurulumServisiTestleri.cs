@@ -77,13 +77,6 @@ public class IlkKurulumServisiTestleri
         Assert.Equal("ozet:" + IlkKurulumServisi.OrnekVeriParolasi, _ornekVeri.UretilenOzet);
     }
 
-    private sealed class SahteParolaOzetleyici : IParolaOzetleyici
-    {
-        public string Ozetle(string parola) => "ozet:" + parola;
-
-        public bool Dogrula(string parola, string ozet) => ozet == "ozet:" + parola;
-    }
-
     private sealed class SahteOrnekVeriYukleyici : IOrnekVeriYukleyici
     {
         public bool CagrildiMi { get; private set; }

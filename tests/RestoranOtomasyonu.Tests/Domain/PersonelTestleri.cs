@@ -42,6 +42,8 @@ public class PersonelTestleri
         var yonetici = TestVerisi.Yonetici();
 
         Assert.All(Enum.GetValues<Yetki>(), yetki => Assert.True(yonetici.YetkisiVarMi(yetki)));
+        Assert.True(yonetici.OturumZamanAsiminaUgrarMi);
+        Assert.False(TestVerisi.Asci().OturumZamanAsiminaUgrarMi);
     }
 
     [Fact]

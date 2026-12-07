@@ -46,6 +46,12 @@ public abstract partial class Personel : YumusakSilinebilirVarlik
 
     public string ParolaOzeti { get; private set; } = null!;
 
+    /// <summary>
+    /// Parola yönetici tarafından belirlendiyse (yeni personel ya da sıfırlama) personel ilk girişte
+    /// kendi parolasını belirlemek zorundadır; o zamana kadar hiçbir işlem yapamaz.
+    /// </summary>
+    public bool ParolaDegistirilmeli { get; private set; }
+
     /// <summary>"05321234567" biçiminde telefon; isteğe bağlı.</summary>
     public string? Telefon { get; private set; }
 
@@ -61,6 +67,12 @@ public abstract partial class Personel : YumusakSilinebilirVarlik
 
     /// <summary>Bu personel türünün yapabildiği işlemler.</summary>
     public abstract IReadOnlySet<Yetki> Yetkiler { get; }
+
+    /// <summary>
+    /// Uzun süre işlem yapılmayınca oturumu kendiliğinden kapanır mı? Ortak kullanılan kasa ve garson
+    /// bilgisayarlarında başkasının adına işlem yapılmasını önler; türler gerekirse ezer (override).
+    /// </summary>
+    public virtual bool OturumZamanAsiminaUgrarMi => true;
 
     /// <summary>Personelin, aktif olmak şartıyla, verilen yetkiye sahip olup olmadığını söyler.</summary>
     public bool YetkisiVarMi(Yetki yetki)
@@ -102,9 +114,15 @@ public abstract partial class Personel : YumusakSilinebilirVarlik
         KullaniciAdi = temiz;
     }
 
-    public void ParolaOzetiniDegistir(string parolaOzeti)
+    /// <param name="parolaOzeti">Yeni parolanın özeti.</param>
+    /// <param name="geciciMi">
+    /// Parolayı yönetici belirlediyse <c>true</c>: personel ilk girişte parolasını değiştirmek zorunda kalır.
+    /// Personel kendi parolasını değiştirdiğinde <c>false</c>.
+    /// </param>
+    public void ParolaOzetiniDegistir(string parolaOzeti, bool geciciMi = false)
     {
         ParolaOzeti = Kontrol.Metin(parolaOzeti, "Parola özeti", ParolaOzetiEnUzun);
+        ParolaDegistirilmeli = geciciMi;
     }
 
     public void Pasiflestir()

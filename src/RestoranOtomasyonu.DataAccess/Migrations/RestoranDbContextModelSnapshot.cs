@@ -23,6 +23,63 @@ namespace RestoranOtomasyonu.DataAccess.Migrations
             NpgsqlModelBuilderExtensions.HasPostgresExtension(modelBuilder, "btree_gist");
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("RestoranOtomasyonu.Domain.Gunluk.IslemKaydi", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Aciklama")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("aciklama");
+
+                    b.Property<string>("KullaniciAdi")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("kullanici_adi");
+
+                    b.Property<int?>("PersonelId")
+                        .HasColumnType("integer")
+                        .HasColumnName("personel_id");
+
+                    b.Property<uint>("Surum")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.Property<string>("Tur")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("tur");
+
+                    b.Property<DateTime>("Zaman")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("zaman");
+
+                    b.HasKey("Id")
+                        .HasName("pk_islem_kayitlari");
+
+                    b.HasIndex("Zaman")
+                        .IsDescending()
+                        .HasDatabaseName("ix_islem_kayitlari_zaman");
+
+                    b.HasIndex("PersonelId", "Zaman")
+                        .HasDatabaseName("ix_islem_kayitlari_personel_id_zaman");
+
+                    b.ToTable("islem_kayitlari", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_islem_kayitlari_tur", "tur IN ('GirisYapildi', 'BasariliOlmayanGiris', 'GirisKilitlendi', 'CikisYapildi', 'OturumZamanAsimi', 'ParolaDegistirildi', 'ParolaSifirlandi', 'PersonelEklendi', 'PersonelGuncellendi', 'PersonelPasiflestirildi', 'PersonelAktiflestirildi', 'PersonelSilindi', 'KalemIptalEdildi', 'SiparisIptalEdildi', 'IndirimUygulandi', 'IndirimKaldirildi', 'OdemesizKapatildi', 'MasaDevredildi', 'FiyatDegistirildi', 'FireKaydedildi', 'SayimYapildi')");
+                        });
+                });
+
             modelBuilder.Entity("RestoranOtomasyonu.Domain.Menu.Alerjen", b =>
                 {
                     b.Property<int>("Id")
@@ -380,6 +437,10 @@ namespace RestoranOtomasyonu.DataAccess.Migrations
                     b.Property<DateTime>("OlusturmaZamani")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("olusturma_zamani");
+
+                    b.Property<bool>("ParolaDegistirilmeli")
+                        .HasColumnType("boolean")
+                        .HasColumnName("parola_degistirilmeli");
 
                     b.Property<string>("ParolaOzeti")
                         .IsRequired()
@@ -1226,6 +1287,17 @@ namespace RestoranOtomasyonu.DataAccess.Migrations
                         });
 
                     b.HasDiscriminator().HasValue("Yonetici");
+                });
+
+            modelBuilder.Entity("RestoranOtomasyonu.Domain.Gunluk.IslemKaydi", b =>
+                {
+                    b.HasOne("RestoranOtomasyonu.Domain.Personeller.Personel", "Personel")
+                        .WithMany()
+                        .HasForeignKey("PersonelId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_islem_kayitlari_personeller_personel_id");
+
+                    b.Navigation("Personel");
                 });
 
             modelBuilder.Entity("RestoranOtomasyonu.Domain.Menu.ReceteKalemi", b =>

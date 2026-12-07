@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.EntityFrameworkCore.Metadata;
 using RestoranOtomasyonu.DataAccess.Donusturuculer;
+using RestoranOtomasyonu.Domain.Gunluk;
 using RestoranOtomasyonu.Domain.Menu;
 using RestoranOtomasyonu.Domain.Odemeler;
 using RestoranOtomasyonu.Domain.Ortak;
@@ -60,6 +61,8 @@ public class RestoranDbContext : DbContext
 
     public DbSet<Rezervasyon> Rezervasyonlar => Set<Rezervasyon>();
 
+    public DbSet<IslemKaydi> IslemKayitlari => Set<IslemKaydi>();
+
     protected override void ConfigureConventions(ModelConfigurationBuilder kurallar)
     {
         // Para: her yerde numeric(10,2) tek sütun.
@@ -74,6 +77,7 @@ public class RestoranDbContext : DbContext
         EnumMetinOlarak<OlcuBirimi>(kurallar);
         EnumMetinOlarak<StokHareketTuru>(kurallar);
         EnumMetinOlarak<RezervasyonDurumu>(kurallar);
+        EnumMetinOlarak<IslemTuru>(kurallar, enUzun: 30);
     }
 
     protected override void OnModelCreating(ModelBuilder model)
@@ -102,9 +106,9 @@ public class RestoranDbContext : DbContext
         }
     }
 
-    private static void EnumMetinOlarak<TEnum>(ModelConfigurationBuilder kurallar)
+    private static void EnumMetinOlarak<TEnum>(ModelConfigurationBuilder kurallar, int enUzun = 20)
         where TEnum : struct, Enum
     {
-        kurallar.Properties<TEnum>().HaveConversion<string>().HaveMaxLength(20);
+        kurallar.Properties<TEnum>().HaveConversion<string>().HaveMaxLength(enUzun);
     }
 }

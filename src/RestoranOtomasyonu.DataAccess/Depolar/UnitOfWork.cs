@@ -23,6 +23,7 @@ public sealed class UnitOfWork(RestoranDbContext baglam) : IUnitOfWork
         [SiparisYapilandirmasi.MasadaTekAcikSiparisIndeksi] = "Bu masada zaten açık bir sipariş var.",
         [RezervasyonYapilandirmasi.CakismaKisiti] = "Bu masa seçilen saatlerde başka bir rezervasyona ayrılmış.",
         [VeritabaniNesneleri.OdemeToplamiKisiti] = "Ödemelerin toplamı sipariş tutarını aşamaz.",
+        [VeritabaniNesneleri.IslemGunluguDegistirilemez] = "İşlem günlüğü kayıtları değiştirilemez ve silinemez.",
         ["ux_masalar_no"] = "Bu numarada başka bir masa var.",
         ["ux_personeller_kullanici_adi"] = "Bu kullanıcı adı başka bir personel tarafından kullanılıyor.",
         ["ux_musteriler_telefon"] = "Bu telefon numarasıyla kayıtlı başka bir müşteri var.",
