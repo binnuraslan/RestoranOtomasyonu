@@ -68,6 +68,12 @@ public abstract partial class Personel : YumusakSilinebilirVarlik
     /// <summary>Bu personel türünün yapabildiği işlemler.</summary>
     public abstract IReadOnlySet<Yetki> Yetkiler { get; }
 
+    /// <summary>
+    /// Uzun süre işlem yapılmayınca oturumu kendiliğinden kapanır mı? Ortak kullanılan kasa ve garson
+    /// bilgisayarlarında başkasının adına işlem yapılmasını önler; türler gerekirse ezer (override).
+    /// </summary>
+    public virtual bool OturumZamanAsiminaUgrarMi => true;
+
     /// <summary>Personelin, aktif olmak şartıyla, verilen yetkiye sahip olup olmadığını söyler.</summary>
     public bool YetkisiVarMi(Yetki yetki)
     {

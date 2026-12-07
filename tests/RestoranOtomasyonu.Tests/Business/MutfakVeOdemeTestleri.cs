@@ -40,8 +40,7 @@ public class MutfakVeOdemeTestleri
         await GonderAsync((_ortam.Adana, 1));
         _ortam.OturumAc(_ortam.Asci);
 
-        _ortam.Saat.Advance(TimeSpan.FromMinutes(20));
-        _ortam.Oturum.EtkinlikKaydet(); // aşçı ekranı kullanıyor; oturum zaman aşımına uğramasın
+        _ortam.Saat.Advance(TimeSpan.FromMinutes(20)); // aşçının oturumu zaman aşımına uğramaz
         Assert.False((await _ortam.MutfakServisi.MutfaktakileriListeleAsync()).Single().GecikmisMi);
 
         _ortam.Saat.Advance(TimeSpan.FromMinutes(1));

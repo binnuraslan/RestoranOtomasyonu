@@ -12,7 +12,8 @@ public sealed record AktifKullanici(
     string AdSoyad,
     string RolAdi,
     IReadOnlySet<Yetki> Yetkiler,
-    bool ParolaDegistirilmeli)
+    bool ParolaDegistirilmeli,
+    bool ZamanAsiminaUgrarMi)
 {
     public bool YetkisiVarMi(Yetki yetki)
     {
@@ -27,7 +28,8 @@ public sealed record AktifKullanici(
             personel.AdSoyad,
             personel.RolAdi,
             personel.Yetkiler,
-            personel.ParolaDegistirilmeli);
+            personel.ParolaDegistirilmeli,
+            personel.OturumZamanAsiminaUgrarMi);
     }
 }
 

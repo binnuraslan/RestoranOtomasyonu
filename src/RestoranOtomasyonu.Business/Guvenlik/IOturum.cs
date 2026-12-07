@@ -20,6 +20,9 @@ public interface IOturum
     /// <summary>Kullanıcının etkin olduğunu bildirir (fare, klavye); zaman aşımı sayacı baştan başlar.</summary>
     void EtkinlikKaydet();
 
-    /// <summary>Son etkinlikten bu yana <see cref="ZamanAsimi"/> kadar süre geçti mi?</summary>
+    /// <summary>
+    /// Son etkinlikten bu yana <see cref="ZamanAsimi"/> kadar süre geçti mi? Zaman aşımına uğramayan
+    /// personelde (aşçı) her zaman <c>false</c>.
+    /// </summary>
     bool ZamanAsimiDolduMu();
 }

@@ -46,7 +46,7 @@ public sealed class Oturum(TimeProvider saat) : IOturum
     {
         lock (_kilit)
         {
-            return _kullanici is not null && saat.GetUtcNow() - _sonEtkinlik >= ZamanAsimi;
+            return _kullanici is { ZamanAsiminaUgrarMi: true } && saat.GetUtcNow() - _sonEtkinlik >= ZamanAsimi;
         }
     }
 

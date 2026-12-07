@@ -108,6 +108,19 @@ public class GirisServisiTestleri
     }
 
     [Fact]
+    public async Task AsciOturumu_ZamanAsimiylaKapanmamali()
+    {
+        await _ortam.GirisServisi.GirisYapAsync("mehmet", IsOrtami.Parola);
+
+        _ortam.Saat.Advance(TimeSpan.FromHours(3));
+
+        Assert.False(await _ortam.GirisServisi.ZamanAsiminiDenetleAsync());
+        await _ortam.MutfakServisi.MutfaktakileriListeleAsync();
+        Assert.True(_ortam.Oturum.AcikMi);
+        Assert.Empty(_ortam.Gunluk(IslemTuru.OturumZamanAsimi));
+    }
+
+    [Fact]
     public async Task Cikis_OturumuKapatipGunlugeYazmali()
     {
         await _ortam.GirisServisi.GirisYapAsync("ayse", IsOrtami.Parola);

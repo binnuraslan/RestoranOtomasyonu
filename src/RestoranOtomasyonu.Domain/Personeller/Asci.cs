@@ -19,4 +19,10 @@ public sealed class Asci : Personel
     public override string RolAdi => "Aşçı";
 
     public override IReadOnlySet<Yetki> Yetkiler => TurYetkileri;
+
+    /// <summary>
+    /// Mutfak ekranı yalnızca mutfakta kullanılır ve aşçı sakin saatlerde ekrana uzun süre dokunmayabilir;
+    /// bu yüzden aşçının oturumu zaman aşımıyla kapanmaz.
+    /// </summary>
+    public override bool OturumZamanAsiminaUgrarMi => false;
 }
