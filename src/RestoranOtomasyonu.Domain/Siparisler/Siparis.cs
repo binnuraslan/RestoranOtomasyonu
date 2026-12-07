@@ -358,6 +358,23 @@ public class Siparis : DenetlenebilirVarlik
         MasaId = yeniMasa.Id;
     }
 
+    /// <summary>Masayı (siparişin sorumluluğunu) başka bir garsona devreder.</summary>
+    /// <exception cref="YetkisizIslemIstisnasi">Devredenin masa devri yetkisi ya da yeni garsonun sipariş yetkisi yoksa.</exception>
+    /// <exception cref="GecersizIslemIstisnasi">Masa zaten o garsondaysa.</exception>
+    public void GarsonDegistir(Personel yeniGarson, Personel devreden)
+    {
+        AcikOlmali();
+        devreden.YetkiKontrolEt(Yetki.MasaDevri);
+        yeniGarson.YetkiKontrolEt(Yetki.SiparisYonetimi);
+        if (yeniGarson.AyniKayitMi(Garson))
+        {
+            throw new GecersizIslemIstisnasi($"{Masa} zaten {yeniGarson.AdSoyad} üzerinde.");
+        }
+
+        Garson = yeniGarson;
+        GarsonId = yeniGarson.Id;
+    }
+
     public void KisiSayisiniDegistir(int kisiSayisi)
     {
         KisiSayisi = Kontrol.Aralikta(kisiSayisi, 1, EnFazlaKisi, "Kişi sayısı");
