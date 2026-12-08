@@ -1,3 +1,4 @@
+using CommunityToolkit.Mvvm.Input;
 using RestoranOtomasyonu.Business.Kurulum;
 
 namespace RestoranOtomasyonu.Desktop.ViewModels;
@@ -6,16 +7,22 @@ namespace RestoranOtomasyonu.Desktop.ViewModels;
 public sealed record DemoHesabi(string Rol, string KullaniciAdi, string Yetkiler);
 
 /// <summary>
-/// Kurulum sonrası bilgi sayfası. Giriş ekranı eklendiğinde kurulum doğrudan oraya yönlenecek;
-/// demo hesapları da giriş ekranında gösterilecektir.
+/// İlk kurulumdan hemen sonra bir kez gösterilen bilgi sayfası; buradan giriş ekranına geçilir.
 /// </summary>
-public sealed class BilgiViewModel : ViewModelBase
+/// <remarks>
+/// Demo hesapları yalnızca burada, örnek veri yüklendiği anda gösterilir; giriş ekranında kullanıcı adları
+/// listelenmez (gerçek kullanımda kimin hangi kullanıcı adıyla girdiği ekranda görünmemelidir).
+/// </remarks>
+public sealed partial class BilgiViewModel : ViewModelBase
 {
-    private BilgiViewModel(string baslik, string aciklama, IReadOnlyList<DemoHesabi> demoHesaplari)
+    private readonly Action _giriseGec;
+
+    private BilgiViewModel(string baslik, string aciklama, IReadOnlyList<DemoHesabi> demoHesaplari, Action giriseGec)
     {
         Baslik = baslik;
         Aciklama = aciklama;
         DemoHesaplari = demoHesaplari;
+        _giriseGec = giriseGec;
     }
 
     public string Baslik { get; }
@@ -28,7 +35,7 @@ public sealed class BilgiViewModel : ViewModelBase
 
     public string DemoParolasi => IlkKurulumServisi.OrnekVeriParolasi;
 
-    public static BilgiViewModel OrnekVeriYuklendi()
+    public static BilgiViewModel OrnekVeriYuklendi(Action giriseGec)
     {
         return new BilgiViewModel(
             $"{Marka.RestoranAdi} hazır",
@@ -39,23 +46,24 @@ public sealed class BilgiViewModel : ViewModelBase
                 new DemoHesabi("Garson", "garson", "Masa, sipariş ve rezervasyon"),
                 new DemoHesabi("Aşçı", "asci", "Mutfak ekranı"),
                 new DemoHesabi("Kasiyer", "kasiyer", "Ödeme ve rezervasyon"),
-            ]);
+            ],
+            giriseGec);
     }
 
-    public static BilgiViewModel YoneticiOlusturuldu(string kullaniciAdi)
+    public static BilgiViewModel YoneticiOlusturuldu(string kullaniciAdi, Action giriseGec)
     {
         return new BilgiViewModel(
             "Kurulum tamamlandı",
             $"\"{kullaniciAdi}\" kullanıcı adıyla yönetici hesabınız oluşturuldu. " +
             "Giriş yaptıktan sonra menüyü, masaları ve personeli tanımlayabilirsiniz.",
-            []);
+            [],
+            giriseGec);
     }
 
-    public static BilgiViewModel KurulumYapilmis()
+    [RelayCommand]
+    private void GiriseGec()
     {
-        return new BilgiViewModel(
-            $"{Marka.RestoranAdi}",
-            "Veritabanı hazır ve kurulum daha önce yapılmış. Giriş ekranı arayüz aşamasında eklenecek.",
-            []);
+        _giriseGec();
     }
+
 }

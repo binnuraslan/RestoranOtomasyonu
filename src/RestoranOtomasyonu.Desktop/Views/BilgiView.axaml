@@ -28,6 +28,9 @@
                 </StackPanel>
             </StackPanel>
         </Border>
+
+        <Button Content="Giriş ekranına geç" Classes="accent dokunmatik" HorizontalAlignment="Center"
+                IsDefault="True" Command="{Binding GiriseGecCommand}" />
     </StackPanel>
 
 </UserControl>

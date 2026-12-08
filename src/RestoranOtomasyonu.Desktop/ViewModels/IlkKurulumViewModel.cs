@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.Input;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using RestoranOtomasyonu.Business.Kurulum;
+using RestoranOtomasyonu.Desktop.Altyapi;
 using RestoranOtomasyonu.Domain.Istisnalar;
 using RestoranOtomasyonu.Domain.Veri;
 
@@ -15,6 +16,7 @@ namespace RestoranOtomasyonu.Desktop.ViewModels;
 public sealed partial class IlkKurulumViewModel(
     IServiceScopeFactory kapsamlar,
     IGezgin gezgin,
+    OturumYonlendirici yonlendirici,
     ILogger<IlkKurulumViewModel> gunluk) : ViewModelBase
 {
     public enum Adim
@@ -77,7 +79,7 @@ public sealed partial class IlkKurulumViewModel(
                 await using var kapsam = kapsamlar.CreateAsyncScope();
                 await kapsam.ServiceProvider.GetRequiredService<IlkKurulumServisi>().OrnekVeriyleKurAsync(ilerleme);
             });
-            gezgin.Git(BilgiViewModel.OrnekVeriYuklendi());
+            gezgin.Git(BilgiViewModel.OrnekVeriYuklendi(yonlendirici.Baslat));
         }
         catch (Exception hata)
         {
@@ -147,7 +149,7 @@ public sealed partial class IlkKurulumViewModel(
             await using var kapsam = kapsamlar.CreateAsyncScope();
             var yonetici = await kapsam.ServiceProvider.GetRequiredService<IlkKurulumServisi>()
                 .BosKurulumYapAsync(Ad, Soyad, KullaniciAdi, Parola, ParolaTekrar);
-            gezgin.Git(BilgiViewModel.YoneticiOlusturuldu(yonetici.KullaniciAdi));
+            gezgin.Git(BilgiViewModel.YoneticiOlusturuldu(yonetici.KullaniciAdi, yonlendirici.Baslat));
         }
         catch (IsKuraliIstisnasi hata)
         {

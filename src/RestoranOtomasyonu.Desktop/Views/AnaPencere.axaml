@@ -1,6 +1,7 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:RestoranOtomasyonu.Desktop.ViewModels"
+        xmlns:altyapi="using:RestoranOtomasyonu.Desktop.Altyapi"
         x:Class="RestoranOtomasyonu.Desktop.Views.AnaPencere"
         x:DataType="vm:AnaPencereViewModel"
         Icon="/Assets/avalonia-logo.ico"
@@ -9,7 +10,37 @@
         MinWidth="960" MinHeight="640"
         WindowStartupLocation="CenterScreen">
 
-    <!-- Gösterilen sayfa; ViewModel'e karşılık gelen görünümü ViewLocator bulur -->
-    <ContentControl Content="{Binding Icerik}" />
+    <Grid>
+        <!-- Gösterilen sayfa; ViewModel'e karşılık gelen görünümü ViewLocator bulur.
+             Kaplama açıkken devre dışıdır: Tab tuşuyla bile arkadaki denetimlere geçilemez. -->
+        <ContentControl Content="{Binding Icerik}" IsEnabled="{Binding !KaplamaVar}" />
+
+        <!-- Kaplama: pencereyi soldurup ortada bir kart gösterir (ör. yönetici onayı) -->
+        <Border Background="{StaticResource KaplamaArkaPlani}" IsVisible="{Binding KaplamaVar}">
+            <ContentControl Content="{Binding Kaplama}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+        </Border>
+
+        <!-- Sağ altta birkaç saniye görünüp kaybolan bildirimler -->
+        <ItemsControl ItemsSource="{Binding Bildirimler.Liste}"
+                      HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="24"
+                      IsHitTestVisible="False">
+            <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <StackPanel Spacing="8" />
+                </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="altyapi:Bildirim">
+                    <Border Classes="bildirim">
+                        <Grid ColumnDefinitions="Auto,*">
+                            <Ellipse Width="10" Height="10" Fill="{StaticResource PudraMavi}"
+                                     VerticalAlignment="Center" Margin="0,0,12,0" />
+                            <TextBlock Grid.Column="1" Text="{Binding Mesaj}" TextWrapping="Wrap" FontSize="14" />
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+    </Grid>
 
 </Window>

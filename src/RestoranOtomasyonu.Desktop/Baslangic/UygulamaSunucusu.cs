@@ -4,6 +4,7 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using RestoranOtomasyonu.Business;
 using RestoranOtomasyonu.DataAccess;
+using RestoranOtomasyonu.Desktop.Altyapi;
 using RestoranOtomasyonu.Desktop.ViewModels;
 
 namespace RestoranOtomasyonu.Desktop.Baslangic;
@@ -47,10 +48,19 @@ internal static class UygulamaSunucusu
 
         insaci.Services.AddSingleton<VeritabaniHazirlayici>();
 
+        // Arayüz altyapısı: tek pencere hem sayfa gezgini hem de onay kartlarının kaplamasıdır.
         insaci.Services.AddSingleton<AnaPencereViewModel>();
         insaci.Services.AddSingleton<IGezgin>(servisler => servisler.GetRequiredService<AnaPencereViewModel>());
+        insaci.Services.AddSingleton<IKaplama>(servisler => servisler.GetRequiredService<AnaPencereViewModel>());
+        insaci.Services.AddSingleton<Bildirimler>();
+        insaci.Services.AddSingleton<SaatGostergesi>();
+        insaci.Services.AddSingleton<OturumYonlendirici>();
+        insaci.Services.AddSingleton<SayfaBaglami>();
+
+        // Sayfalar her gösterilişte yeniden oluşturulur (transient); eski sayfanın durumu taşınmaz.
         insaci.Services.AddTransient<BaslangicViewModel>();
         insaci.Services.AddTransient<IlkKurulumViewModel>();
+        insaci.Services.AddTransient<GirisViewModel>();
 
         return insaci.Build();
     }
