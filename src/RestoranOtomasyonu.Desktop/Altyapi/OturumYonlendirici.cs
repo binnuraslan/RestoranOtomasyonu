@@ -62,6 +62,18 @@ public sealed class OturumYonlendirici
         _gezgin.Git(giris);
     }
 
+    /// <summary>
+    /// Oturum kapandıktan sonra bir işlem denendiğinde çağrılır. Kullanıcı zaten giriş ekranındaysa (ör. çıkış
+    /// anında arkada süren bir yenileme başarısız olduysa) ekrana dokunulmaz; yazmakta olduğu bilgiler silinmez.
+    /// </summary>
+    public void OturumGerekli(string mesaj)
+    {
+        if (_gezgin.Icerik is not GirisViewModel)
+        {
+            GiriseDon(mesaj);
+        }
+    }
+
     /// <summary>Giriş başarılı olduktan sonra çağrılır.</summary>
     public void OturumAcildi(AktifKullanici kullanici)
     {

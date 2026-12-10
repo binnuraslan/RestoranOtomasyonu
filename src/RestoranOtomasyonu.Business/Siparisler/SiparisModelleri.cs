@@ -16,6 +16,7 @@ public sealed record SiparisDetayi(
     SiparisDurumu Durum,
     DateTime AcilisZamani,
     DateTime? KapanisZamani,
+    DateTime? HesapIstendiZamani,
     string? Not,
     IReadOnlyList<SiparisKalemiModeli> Kalemler,
     IReadOnlyList<OdemeModeli> Odemeler,
@@ -29,6 +30,8 @@ public sealed record SiparisDetayi(
     bool GonderilmemisKalemVarMi)
 {
     public bool AcikMi => Durum == SiparisDurumu.Acik;
+
+    public bool HesapIstendiMi => HesapIstendiZamani is not null;
 
     /// <summary>Mutfakta hazırlanmış, servis edilmeyi bekleyen kalem sayısı.</summary>
     public int ServisBekleyenSayisi => Kalemler.Count(k => k.Durum == KalemDurumu.Hazir);
@@ -46,6 +49,7 @@ public sealed record SiparisDetayi(
             siparis.Durum,
             siparis.AcilisZamani,
             siparis.KapanisZamani,
+            siparis.HesapIstendiZamani,
             siparis.Not,
             siparis.Kalemler.OrderBy(k => k.EklenmeZamani).ThenBy(k => k.Id).Select(k => SiparisKalemiModeli.Olustur(k, simdi)).ToList(),
             siparis.Odemeler.OrderBy(o => o.Zaman).Select(OdemeModeli.Olustur).ToList(),

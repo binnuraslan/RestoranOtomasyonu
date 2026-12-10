@@ -4,6 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using RestoranOtomasyonu.Business.Guvenlik;
 using RestoranOtomasyonu.Desktop.Altyapi;
+using RestoranOtomasyonu.Desktop.ViewModels.Kartlar;
 using RestoranOtomasyonu.Domain.Istisnalar;
 using RestoranOtomasyonu.Domain.Personeller;
 
@@ -49,20 +50,16 @@ public abstract partial class SayfaViewModel : ViewModelBase
     /// <summary>
     /// <typeparamref name="TServis"/>'i yeni bir kapsamda oluşturup <paramref name="islem"/>'i çalıştırır.
     /// </summary>
-    /// <param name="basariMesaji">İşlem başarılı olursa sağ altta gösterilecek kısa bildirim.</param>
+    /// <param name="basariMesaji">İşlem başarılı olursa sol altta gösterilecek kısa bildirim.</param>
     /// <returns>İşlem hatasız tamamlandıysa <c>true</c>.</returns>
     protected async Task<bool> YurutAsync<TServis>(Func<TServis, Task> islem, string? basariMesaji = null)
         where TServis : notnull
     {
         HataMesaji = null;
-        try
+        var (basarili, hata) = await DeneAsync(islem);
+        if (!basarili)
         {
-            await using var kapsam = Baglam.Kapsamlar.CreateAsyncScope();
-            await islem(kapsam.ServiceProvider.GetRequiredService<TServis>());
-        }
-        catch (Exception hata)
-        {
-            HataMesaji = HatayiEleAl(hata);
+            HataMesaji = hata;
             return false;
         }
 
@@ -72,6 +69,28 @@ public abstract partial class SayfaViewModel : ViewModelBase
         }
 
         return true;
+    }
+
+    /// <summary>
+    /// <see cref="YurutAsync{TServis}"/> ile aynı işi yapar ama sayfadaki hata kartına dokunmaz; hatayı döndürür.
+    /// Arka planda yapılan işlemler (ör. kendiliğinden yenileme) kullanıcının okuduğu hatayı silmesin diye kullanılır.
+    /// </summary>
+    /// <returns>
+    /// Hata mesajı, işlem başarısız olsa da <c>null</c> olabilir: oturum kapandıysa kullanıcı başka ekrana yönlendirilmiştir.
+    /// </returns>
+    protected async Task<(bool Basarili, string? Hata)> DeneAsync<TServis>(Func<TServis, Task> islem)
+        where TServis : notnull
+    {
+        try
+        {
+            await using var kapsam = Baglam.Kapsamlar.CreateAsyncScope();
+            await islem(kapsam.ServiceProvider.GetRequiredService<TServis>());
+            return (true, null);
+        }
+        catch (Exception hata)
+        {
+            return (false, HatayiEleAl(hata));
+        }
     }
 
     /// <summary>
@@ -95,7 +114,6 @@ public abstract partial class SayfaViewModel : ViewModelBase
         }
 
         HataMesaji = null;
-        var sonuc = new TaskCompletionSource<bool>();
         var kart = new YoneticiOnayiViewModel(
             islemAdi,
             gerekenYetki,
@@ -104,15 +122,9 @@ public abstract partial class SayfaViewModel : ViewModelBase
                 await using var kapsam = Baglam.Kapsamlar.CreateAsyncScope();
                 await islem(kapsam.ServiceProvider.GetRequiredService<TServis>(), onay);
             },
-            HatayiEleAl,
-            onaylandi =>
-            {
-                Baglam.Kaplama.Kapat();
-                sonuc.TrySetResult(onaylandi);
-            });
-        Baglam.Kaplama.Goster(kart);
+            HatayiEleAl);
 
-        var onaylandi = await sonuc.Task;
+        var onaylandi = await Baglam.Kaplama.SorAsync(kart) is not null;
         if (onaylandi && basariMesaji is not null)
         {
             Baglam.Bildirimler.Goster(basariMesaji);
@@ -127,7 +139,7 @@ public abstract partial class SayfaViewModel : ViewModelBase
         switch (hata)
         {
             case OturumGerekliIstisnasi:
-                Baglam.Yonlendirici.GiriseDon(hata.Message);
+                Baglam.Yonlendirici.OturumGerekli(hata.Message);
                 return null;
             case ParolaDegistirilmeliIstisnasi:
                 Baglam.Yonlendirici.ParolaBelirlemeyeGit();

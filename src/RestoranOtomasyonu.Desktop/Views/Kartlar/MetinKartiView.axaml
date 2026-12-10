@@ -1,0 +1,38 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:RestoranOtomasyonu.Desktop.ViewModels.Kartlar"
+             x:Class="RestoranOtomasyonu.Desktop.Views.Kartlar.MetinKartiView"
+             x:DataType="vm:MetinKartiViewModel">
+
+    <Border Classes="kaplama-karti">
+        <StackPanel Spacing="14">
+            <TextBlock Text="{Binding Baslik}" Classes="kart-baslik" TextWrapping="Wrap" />
+            <TextBlock Text="{Binding Aciklama}" Classes="ikincil" TextWrapping="Wrap" />
+
+            <ItemsControl ItemsSource="{Binding HazirMetinler}" IsVisible="{Binding HazirMetinlerVar}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <WrapPanel />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:HazirMetin">
+                        <Button Classes="hazir-secenek" Classes.secili="{Binding SeciliMi}" Content="{Binding Metin}" Click="HazirSecildi"
+                                Command="{Binding $parent[UserControl].((vm:MetinKartiViewModel)DataContext).HazirSecCommand}"
+                                CommandParameter="{Binding}" />
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <TextBox x:Name="MetinKutusu" Classes="dokunmatik" Text="{Binding Metin}"
+                     MaxLength="{Binding EnFazlaUzunluk}" PlaceholderText="Buraya yazabilirsiniz" />
+
+            <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+                <Button Content="Vazgeç" Classes="dokunmatik" IsCancel="True" Command="{Binding VazgecCommand}" />
+                <Button Content="{Binding OnayMetni}" Classes="accent dokunmatik" IsDefault="True"
+                        Command="{Binding OnaylaCommand}" />
+            </StackPanel>
+        </StackPanel>
+    </Border>
+
+</UserControl>

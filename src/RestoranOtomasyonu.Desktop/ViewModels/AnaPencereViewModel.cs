@@ -2,13 +2,14 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using Microsoft.Extensions.DependencyInjection;
 using RestoranOtomasyonu.Business.Guvenlik;
 using RestoranOtomasyonu.Desktop.Altyapi;
+using RestoranOtomasyonu.Desktop.ViewModels.Kartlar;
 
 namespace RestoranOtomasyonu.Desktop.ViewModels;
 
 /// <summary>
 /// Uygulamanın tek penceresi. İçeriği, o an gösterilen sayfanın ViewModel'idir; ViewModel'e karşılık gelen
 /// görünümü <see cref="ViewLocator"/> bulur. Sayfanın üstünde, gerektiğinde pencereyi örten bir kart
-/// (<see cref="Kaplama"/>) ve sağ altta kısa bildirimler gösterilir.
+/// (<see cref="Kaplama"/>) ve sol altta kısa bildirimler gösterilir.
 /// </summary>
 public sealed partial class AnaPencereViewModel(IServiceProvider servisler) : ViewModelBase, IGezgin, IKaplama
 {
@@ -38,13 +39,29 @@ public sealed partial class AnaPencereViewModel(IServiceProvider servisler) : Vi
         return sayfa;
     }
 
-    void IKaplama.Goster(ViewModelBase kart)
+    partial void OnIcerikChanged(ViewModelBase? oldValue, ViewModelBase? newValue)
     {
-        Kaplama = kart;
+        (oldValue as ISayfaYasamDongusu)?.Gizlendi();
+        (newValue as ISayfaYasamDongusu)?.Gosterildi();
     }
 
-    void IKaplama.Kapat()
+    public async Task<TSonuc?> SorAsync<TSonuc>(KartViewModel<TSonuc> kart)
+        where TSonuc : class
     {
+        (Kaplama as IKart)?.Iptal();
+        Kaplama = kart;
+        var sonuc = await kart.Sonuc;
+        if (ReferenceEquals(Kaplama, kart))
+        {
+            Kaplama = null;
+        }
+
+        return sonuc;
+    }
+
+    public void Kapat()
+    {
+        (Kaplama as IKart)?.Iptal();
         Kaplama = null;
     }
 

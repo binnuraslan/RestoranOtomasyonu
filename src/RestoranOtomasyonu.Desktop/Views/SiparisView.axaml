@@ -1,0 +1,238 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:RestoranOtomasyonu.Desktop.ViewModels"
+             xmlns:altyapi="using:RestoranOtomasyonu.Desktop.Altyapi"
+             xmlns:menu="using:RestoranOtomasyonu.Business.Menu"
+             x:Class="RestoranOtomasyonu.Desktop.Views.SiparisView"
+             x:DataType="vm:SiparisViewModel">
+
+    <UserControl.Styles>
+        <Style Selector="Border.urun">
+            <Setter Property="CornerRadius" Value="10" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Padding" Value="14,12" />
+            <Setter Property="Background" Value="{DynamicResource KartArkaPlani}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource KartKenari}" />
+        </Style>
+        <!-- Malzemesi bir porsiyona yetmeyen ürün -->
+        <Style Selector="Border.urun.stok-yok">
+            <Setter Property="Opacity" Value="0.45" />
+        </Style>
+
+        <!-- Adisyon satırı: gönderilmemişler mavi zeminli, hazır olanlar bordo kenarlı -->
+        <Style Selector="Border.kalem">
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="Padding" Value="12,10" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="BorderBrush" Value="{DynamicResource KartKenari}" />
+        </Style>
+        <Style Selector="Border.kalem.gonderilmedi">
+            <Setter Property="Background" Value="{DynamicResource BilgiArkaPlani}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource BilgiKenari}" />
+        </Style>
+        <Style Selector="Border.kalem.hazir">
+            <Setter Property="BorderBrush" Value="{DynamicResource BordoYazi}" />
+            <Setter Property="BorderThickness" Value="2" />
+        </Style>
+        <Style Selector="Border.kalem.iptal">
+            <Setter Property="Opacity" Value="0.55" />
+        </Style>
+        <Style Selector="Border.kalem.iptal TextBlock.kalem-metni">
+            <Setter Property="TextDecorations" Value="Strikethrough" />
+        </Style>
+        <Style Selector="TextBlock.gecikti">
+            <Setter Property="Foreground" Value="{StaticResource HataRengi}" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+    </UserControl.Styles>
+
+    <Grid RowDefinitions="Auto,Auto,*" Margin="20,16">
+        <!-- Başlık: salona dönüş, masa bilgisi, masa işlemleri -->
+        <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+            <Button Content="‹ Salon" Classes="dokunmatik" Command="{Binding GeriCommand}" />
+            <StackPanel Grid.Column="1" Margin="16,0" VerticalAlignment="Center">
+                <TextBlock Text="{Binding Baslik}" Classes="kart-baslik" TextTrimming="CharacterEllipsis" />
+                <TextBlock Text="{Binding AltBaslik}" Classes="ikincil" TextTrimming="CharacterEllipsis" />
+            </StackPanel>
+            <TextBlock Grid.Column="2" Text="Bilgiler güncellenemedi" Foreground="{StaticResource HataRengi}"
+                       ToolTip.Tip="{Binding YenilemeHatasi}" IsVisible="{Binding YenilemeHatasiVar}"
+                       VerticalAlignment="Center" Margin="0,0,12,0" />
+            <Button Grid.Column="3" Content="Masa işlemleri ▾" Classes="dokunmatik">
+                <Button.Flyout>
+                    <MenuFlyout Placement="BottomEdgeAlignedRight">
+                        <MenuItem Header="Kişi sayısını değiştir" Command="{Binding KisiSayisiDegistirCommand}" />
+                        <MenuItem Header="Sipariş notu" Command="{Binding SiparisNotuDegistirCommand}" />
+                        <MenuItem Header="Masa değiştir" Command="{Binding MasaDegistirCommand}" />
+                        <MenuItem Header="Garson değiştir" Command="{Binding GarsonDevretCommand}" />
+                        <Separator />
+                        <MenuItem Header="İndirim uygula" Command="{Binding IndirimUygulaCommand}" />
+                        <MenuItem Header="İndirimi kaldır" Command="{Binding IndirimiKaldirCommand}" />
+                        <Separator />
+                        <MenuItem Header="Siparişi iptal et" Command="{Binding SiparisiIptalEtCommand}" />
+                    </MenuFlyout>
+                </Button.Flyout>
+            </Button>
+        </Grid>
+
+        <Border Grid.Row="1" Classes="kart hata" Margin="0,12,0,0" IsVisible="{Binding HataVar}">
+            <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Text="{Binding HataMesaji}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                <Button Grid.Column="1" Content="Kapat" Command="{Binding HatayiKapatCommand}" Margin="12,0,0,0" />
+            </Grid>
+        </Border>
+
+        <Grid Grid.Row="2" ColumnDefinitions="*,370" Margin="0,12,0,0">
+            <!-- Sol: menü -->
+            <Grid RowDefinitions="Auto,*" Margin="0,0,16,0">
+                <TabStrip Classes="buyuk" ItemsSource="{Binding Kategoriler}" SelectedItem="{Binding SeciliKategori}">
+                    <TabStrip.ItemTemplate>
+                        <DataTemplate x:DataType="menu:MenuKategorisi">
+                            <TextBlock Text="{Binding Ad}" />
+                        </DataTemplate>
+                    </TabStrip.ItemTemplate>
+                </TabStrip>
+
+                <ScrollViewer Grid.Row="1" Margin="0,12,0,0">
+                    <ItemsControl ItemsSource="{Binding SeciliKategori.Urunler, FallbackValue={x:Null}}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <WrapPanel />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="menu:MenuUrunu">
+                                <Button Classes="yalin" Width="186" Height="140" Margin="0,0,12,12"
+                                        ToolTip.Tip="{Binding Aciklama}" AutomationProperties.Name="{Binding Ad}"
+                                        Command="{Binding $parent[UserControl].((vm:SiparisViewModel)DataContext).UrunEkleCommand}" CommandParameter="{Binding}">
+                                    <Border Classes="urun" Classes.stok-yok="{Binding !StoktaVarMi}">
+                                        <Grid RowDefinitions="*,Auto,Auto">
+                                            <TextBlock Text="{Binding Ad}" FontSize="16" FontWeight="SemiBold"
+                                                       TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Grid.Row="1" Classes="ipucu" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis"
+                                                       IsVisible="{Binding Alerjenler.Count}"
+                                                       Text="{Binding Alerjenler, Converter={x:Static altyapi:Donusturuculer.AlerjenMetni}}" />
+                                            <Grid Grid.Row="2" ColumnDefinitions="*,Auto" Margin="0,4,0,0">
+                                                <TextBlock Text="{Binding Fiyat}" FontSize="16" FontWeight="SemiBold"
+                                                           Foreground="{DynamicResource BordoYazi}" />
+                                                <TextBlock Grid.Column="1" Text="Stok yetersiz" FontSize="12"
+                                                           VerticalAlignment="Center" IsVisible="{Binding !StoktaVarMi}" />
+                                            </Grid>
+                                        </Grid>
+                                    </Border>
+                                </Button>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </Grid>
+
+            <!-- Sağ: adisyon -->
+            <Border Grid.Column="1" Classes="kart" Padding="16">
+                <Grid RowDefinitions="Auto,*,Auto">
+                    <StackPanel Spacing="8" Margin="0,0,0,12">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Text="Adisyon" Classes="kart-baslik" />
+                            <TextBlock Grid.Column="1" Text="Hesap istendi" FontWeight="SemiBold" VerticalAlignment="Center"
+                                       Foreground="{DynamicResource BordoYazi}" IsVisible="{Binding HesapIstendiMi}" />
+                        </Grid>
+                        <Border Classes="kart bilgi" Padding="12,8" IsVisible="{Binding SiparisNotuVar}">
+                            <TextBlock Text="{Binding SiparisNotu}" TextWrapping="Wrap" />
+                        </Border>
+                    </StackPanel>
+
+                    <TextBlock Grid.Row="1" Text="Ürün eklemek için soldaki menüden dokunun." Classes="ikincil"
+                               TextWrapping="Wrap" TextAlignment="Center" VerticalAlignment="Center"
+                               IsVisible="{Binding AdisyonBos}" />
+
+                    <ScrollViewer x:Name="KalemKaydirici" Grid.Row="1">
+                        <ItemsControl ItemsSource="{Binding Kalemler}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <StackPanel Spacing="8" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:KalemSatiri">
+                                    <Border Classes="kalem" Classes.gonderilmedi="{Binding GonderilmediMi}"
+                                            Classes.hazir="{Binding HazirMi}" Classes.iptal="{Binding IptalEdildiMi}">
+                                        <StackPanel Spacing="4">
+                                            <Grid ColumnDefinitions="Auto,*,Auto">
+                                                <TextBlock Text="{Binding AdetMetni}" Classes="kalem-metni" FontSize="15"
+                                                           FontWeight="SemiBold" Margin="0,0,8,0" />
+                                                <TextBlock Grid.Column="1" Text="{Binding UrunAdi}" Classes="kalem-metni"
+                                                           FontSize="15" TextWrapping="Wrap" />
+                                                <TextBlock Grid.Column="2" Text="{Binding Tutar}" Classes="kalem-metni"
+                                                           FontSize="15" Margin="8,0,0,0" />
+                                            </Grid>
+                                            <TextBlock Text="{Binding Not}" IsVisible="{Binding NotVar}" FontStyle="Italic"
+                                                       TextWrapping="Wrap" Foreground="{DynamicResource BordoYazi}" />
+                                            <TextBlock Text="{Binding IptalMetni}" IsVisible="{Binding IptalEdildiMi}"
+                                                       Classes="ipucu" TextWrapping="Wrap" />
+
+                                            <!-- Gönderilmemiş: adet ve not -->
+                                            <Grid ColumnDefinitions="Auto,*" IsVisible="{Binding GonderilmediMi}" Margin="0,4,0,0">
+                                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                                    <Button Content="−" Classes="orta" FontSize="18" AutomationProperties.Name="Azalt"
+                                                            Command="{Binding $parent[UserControl].((vm:SiparisViewModel)DataContext).AdetAzaltCommand}" CommandParameter="{Binding}" />
+                                                    <Button Content="+" Classes="orta" FontSize="18" AutomationProperties.Name="Artır"
+                                                            Command="{Binding $parent[UserControl].((vm:SiparisViewModel)DataContext).AdetArtirCommand}" CommandParameter="{Binding}" />
+                                                </StackPanel>
+                                                <Button Grid.Column="1" Content="{Binding NotDugmesi}" Classes="orta"
+                                                        HorizontalAlignment="Right"
+                                                        Command="{Binding $parent[UserControl].((vm:SiparisViewModel)DataContext).NotDegistirCommand}" CommandParameter="{Binding}" />
+                                            </Grid>
+
+                                            <!-- Gönderilmiş: durum, servis ve iptal -->
+                                            <Grid ColumnDefinitions="*,Auto,Auto" IsVisible="{Binding !GonderilmediMi}">
+                                                <TextBlock Text="{Binding DurumAdi}" Classes="ikincil" Classes.gecikti="{Binding GecikmisMi}"
+                                                           VerticalAlignment="Center" TextWrapping="Wrap" />
+                                                <Button Grid.Column="1" Content="Servis edildi" Classes="orta accent"
+                                                        IsVisible="{Binding HazirMi}" Margin="6,0,0,0"
+                                                        Command="{Binding $parent[UserControl].((vm:SiparisViewModel)DataContext).ServisEtCommand}" CommandParameter="{Binding}" />
+                                                <Button Grid.Column="2" Content="İptal" Classes="orta"
+                                                        IsVisible="{Binding IptalEdilebilirMi}" Margin="6,0,0,0"
+                                                        Command="{Binding $parent[UserControl].((vm:SiparisViewModel)DataContext).KalemIptalCommand}" CommandParameter="{Binding}" />
+                                            </Grid>
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+
+                    <!-- Toplamlar ve ana düğmeler -->
+                    <StackPanel Grid.Row="2" Spacing="4" Margin="0,12,0,0">
+                        <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding IndirimVar}">
+                            <TextBlock Text="Ara toplam" Classes="ikincil" />
+                            <TextBlock Grid.Column="1" Text="{Binding AraToplam}" />
+                        </Grid>
+                        <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding IndirimVar}">
+                            <TextBlock Text="{Binding IndirimMetni}" Classes="ikincil" />
+                            <TextBlock Grid.Column="1" Text="{Binding IndirimTutari}" />
+                        </Grid>
+                        <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding OdemeVar}">
+                            <TextBlock Text="Ödenen" Classes="ikincil" />
+                            <TextBlock Grid.Column="1" Text="{Binding Odenen}" />
+                        </Grid>
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Text="{Binding OdenecekEtiketi}" FontSize="20" FontWeight="SemiBold" />
+                            <TextBlock Grid.Column="1" Text="{Binding Odenecek}" FontSize="20" FontWeight="SemiBold" />
+                        </Grid>
+                        <StackPanel Spacing="8" Margin="0,8,0,0">
+                            <Button Content="{Binding HazirMetni}" Classes="dokunmatik" HorizontalAlignment="Stretch"
+                                    IsVisible="{Binding HazirVar}" Command="{Binding HazirlariServisEtCommand}" />
+                            <Grid ColumnDefinitions="*,8,*">
+                                <Button Content="{Binding HesapMetni}" Classes="dokunmatik" HorizontalAlignment="Stretch"
+                                        Padding="8,10" FontSize="15" Command="{Binding HesapIsteDegistirCommand}" />
+                                <Button Grid.Column="2" Content="{Binding GonderMetni}" Classes="accent dokunmatik"
+                                        HorizontalAlignment="Stretch" Padding="8,10" FontSize="15"
+                                        Command="{Binding MutfagaGonderCommand}" />
+                            </Grid>
+                        </StackPanel>
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+
+</UserControl>

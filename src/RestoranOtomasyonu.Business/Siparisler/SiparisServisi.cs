@@ -105,6 +105,34 @@ public sealed class SiparisServisi(
         return await KaydetAsync(siparis, iptal);
     }
 
+    /// <summary>Mutfağa gönderilmemiş kalemin notunu değiştirir (ör. "acısız"); aynı notla bekleyen satır varsa birleşir.</summary>
+    public async Task<SiparisDetayi> KalemNotunuDegistirAsync(int siparisId, int kalemId, string? not, CancellationToken iptal = default)
+    {
+        await baglam.PersonelAsync(Yetki.SiparisYonetimi, iptal);
+        var siparis = await BulAsync(siparisId, iptal);
+        siparis.KalemNotunuDegistir(KalemBul(siparis, kalemId), not);
+        return await KaydetAsync(siparis, iptal);
+    }
+
+    /// <summary>Müşterinin hesabı istediğini işaretler; masa salon planında ve kasada öne çıkar.</summary>
+    /// <exception cref="GecersizIslemIstisnasi">Hesap zaten istenmişse ya da sipariş hesaba hazır değilse.</exception>
+    public async Task<SiparisDetayi> HesapIsteAsync(int siparisId, CancellationToken iptal = default)
+    {
+        await baglam.PersonelAsync(Yetki.SiparisYonetimi, iptal);
+        var siparis = await BulAsync(siparisId, iptal);
+        siparis.HesapIste(baglam.Simdi);
+        return await KaydetAsync(siparis, iptal);
+    }
+
+    /// <summary>Yanlışlıkla işaretlenen hesap isteğini geri alır.</summary>
+    public async Task<SiparisDetayi> HesapIsteginiGeriAlAsync(int siparisId, CancellationToken iptal = default)
+    {
+        await baglam.PersonelAsync(Yetki.SiparisYonetimi, iptal);
+        var siparis = await BulAsync(siparisId, iptal);
+        siparis.HesapIsteginiGeriAl();
+        return await KaydetAsync(siparis, iptal);
+    }
+
     /// <summary>Bekleyen kalemleri mutfağa gönderir ve reçetelerindeki malzemeleri stoktan düşer.</summary>
     /// <exception cref="StokYetersizIstisnasi">Bir malzeme yetmiyorsa; bu durumda hiçbir kalem gönderilmez.</exception>
     public async Task<SiparisDetayi> MutfagaGonderAsync(int siparisId, CancellationToken iptal = default)

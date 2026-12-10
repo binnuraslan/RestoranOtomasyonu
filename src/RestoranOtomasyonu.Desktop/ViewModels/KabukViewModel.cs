@@ -20,6 +20,17 @@ public interface IKabuk
 /// <summary>Sol menüdeki bir bölüm. Yalnızca <see cref="Yetki"/>'si olan personele gösterilir.</summary>
 public sealed record MenuOgesi(string Baslik, Yetki Yetki, Func<IServiceProvider, IKabuk, ViewModelBase> Olustur);
 
+/// <summary>Menüdeki bir bölümün düğmesi.</summary>
+public sealed partial class MenuDugmesi(MenuOgesi oge) : ObservableObject
+{
+    public MenuOgesi Oge { get; } = oge;
+
+    public string Baslik => Oge.Baslik;
+
+    [ObservableProperty]
+    public partial bool SeciliMi { get; set; }
+}
+
 /// <summary>
 /// Girişten sonraki ana ekran: üstte bordo şerit (restoran adı, saat, personel, parola, çıkış), solda personelin
 /// yetkilerine göre süzülmüş menü, sağda seçilen bölümün sayfası.
@@ -27,9 +38,10 @@ public sealed record MenuOgesi(string Baslik, Yetki Yetki, Func<IServiceProvider
 /// <remarks>
 /// Menünün yetkiye göre süzülmesi yalnızca kolaylık içindir; asıl yetki denetimi her işlemde iş katmanında yapılır.
 /// </remarks>
-public sealed partial class KabukViewModel : SayfaViewModel, IKabuk
+public sealed partial class KabukViewModel : SayfaViewModel, IKabuk, ISayfaYasamDongusu
 {
     private readonly IServiceProvider _servisler;
+    private bool _gorunur;
 
     public KabukViewModel(SayfaBaglami baglam, IServiceProvider servisler, SaatGostergesi saat, AktifKullanici personel)
         : base(baglam)
@@ -37,14 +49,14 @@ public sealed partial class KabukViewModel : SayfaViewModel, IKabuk
         _servisler = servisler;
         Saat = saat;
         Personel = personel;
-        MenuOgeleri = TumBolumler.Where(oge => personel.YetkisiVarMi(oge.Yetki)).ToList();
-        SeciliOge = MenuOgeleri.FirstOrDefault();
+        MenuDugmeleri = TumBolumler.Where(oge => personel.YetkisiVarMi(oge.Yetki)).Select(oge => new MenuDugmesi(oge)).ToList();
+        BolumAc(MenuDugmeleri.FirstOrDefault());
     }
 
     /// <summary>Menüdeki bölümler, görünme sırasıyla. Personel yalnızca yetkisi olanları görür.</summary>
     public static IReadOnlyList<MenuOgesi> TumBolumler { get; } =
     [
-        Yapimda("Salon", Yetki.SiparisYonetimi, "Masa durumları ve sipariş ekranı"),
+        new("Salon", Yetki.SiparisYonetimi, (servisler, kabuk) => ActivatorUtilities.CreateInstance<SalonViewModel>(servisler, kabuk)),
         Yapimda("Mutfak", Yetki.MutfakIslemleri, "Mutfağa gelen siparişlerin fişleri"),
         Yapimda("Kasa", Yetki.OdemeAlma, "Açık hesaplar ve ödeme alma"),
         Yapimda("Rezervasyonlar", Yetki.RezervasyonYonetimi, "Günlük rezervasyon listesi ve müşteriler"),
@@ -65,20 +77,33 @@ public sealed partial class KabukViewModel : SayfaViewModel, IKabuk
 
     public string PersonelBilgisi => $"{Personel.AdSoyad} · {Personel.RolAdi}";
 
-    public IReadOnlyList<MenuOgesi> MenuOgeleri { get; }
+    public IReadOnlyList<MenuDugmesi> MenuDugmeleri { get; }
 
-    [ObservableProperty]
-    public partial MenuOgesi? SeciliOge { get; set; }
+    /// <summary>Seçili bölüm; menü dışı bir sayfada (parola değiştirme) <c>null</c>.</summary>
+    public MenuDugmesi? SeciliBolum { get; private set; }
 
     [ObservableProperty]
     public partial ViewModelBase? Icerik { get; private set; }
 
-    partial void OnSeciliOgeChanged(MenuOgesi? value)
+    partial void OnIcerikChanged(ViewModelBase? oldValue, ViewModelBase? newValue)
     {
-        if (value is not null)
+        if (_gorunur)
         {
-            Icerik = value.Olustur(_servisler, this);
+            (oldValue as ISayfaYasamDongusu)?.Gizlendi();
+            (newValue as ISayfaYasamDongusu)?.Gosterildi();
         }
+    }
+
+    public void Gosterildi()
+    {
+        _gorunur = true;
+        (Icerik as ISayfaYasamDongusu)?.Gosterildi();
+    }
+
+    public void Gizlendi()
+    {
+        _gorunur = false;
+        (Icerik as ISayfaYasamDongusu)?.Gizlendi();
     }
 
     public void Git(ViewModelBase sayfa)
@@ -88,33 +113,67 @@ public sealed partial class KabukViewModel : SayfaViewModel, IKabuk
 
     public void BolumeDon()
     {
-        if (SeciliOge is { } oge)
+        BolumAc(SeciliBolum);
+    }
+
+    /// <summary>Menüden bölüm seçer. Zaten seçili bölüme basılırsa o bölümün ana sayfasına dönülür.</summary>
+    [RelayCommand(AllowConcurrentExecutions = true)]
+    private async Task BolumSecAsync(MenuDugmesi dugme)
+    {
+        if (await AyrilabilirMiAsync())
         {
-            Icerik = oge.Olustur(_servisler, this);
+            BolumAc(dugme);
         }
     }
 
     [RelayCommand]
-    private void ParolamiDegistir()
+    private async Task ParolamiDegistirAsync()
     {
-        var onceki = SeciliOge;
-        var sayfa = ActivatorUtilities.CreateInstance<ParolaDegistirViewModel>(_servisler);
-        sayfa.IstegeBagliAc(() =>
+        if (Icerik is ParolaDegistirViewModel || !await AyrilabilirMiAsync())
         {
-            SeciliOge = null;
-            SeciliOge = onceki;
-        });
+            return;
+        }
+
+        var onceki = SeciliBolum;
+        var sayfa = ActivatorUtilities.CreateInstance<ParolaDegistirViewModel>(_servisler);
+        sayfa.IstegeBagliAc(() => BolumAc(onceki));
 
         // Menüde hiçbir bölüm seçili görünmesin; vazgeçince ya da kaydedince önceki bölüme dönülür.
-        SeciliOge = null;
+        Isaretle(null);
         Icerik = sayfa;
     }
 
     /// <summary>Oturum kapanınca <see cref="OturumYonlendirici"/> giriş ekranını açar.</summary>
     [RelayCommand]
-    private Task CikisYapAsync()
+    private async Task CikisYapAsync()
     {
-        return YurutAsync<GirisServisi>(servis => servis.CikisYapAsync());
+        if (await AyrilabilirMiAsync())
+        {
+            await YurutAsync<GirisServisi>(servis => servis.CikisYapAsync());
+        }
+    }
+
+    private Task<bool> AyrilabilirMiAsync()
+    {
+        return Icerik is IAyrilmaDenetimi sayfa ? sayfa.AyrilabilirMiAsync() : Task.FromResult(true);
+    }
+
+    private void BolumAc(MenuDugmesi? dugme)
+    {
+        if (dugme is not null)
+        {
+            Isaretle(dugme);
+            Icerik = dugme.Oge.Olustur(_servisler, this);
+        }
+    }
+
+    private void Isaretle(MenuDugmesi? secili)
+    {
+        SeciliBolum = secili;
+        foreach (var dugme in MenuDugmeleri)
+        {
+            dugme.SeciliMi = dugme == secili;
+        }
     }
 
     private static MenuOgesi Yapimda(string baslik, Yetki yetki, string aciklama)

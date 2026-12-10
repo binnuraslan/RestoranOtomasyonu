@@ -51,6 +51,20 @@
                     <SolidColorBrush x:Key="BilgiKenari" Color="#9BB7D4" />
                     <SolidColorBrush x:Key="BildirimArkaPlani" Color="#2B1B1E" />
                     <SolidColorBrush x:Key="BildirimYazi" Color="#FBF8F1" />
+
+                    <!-- Fluent'in sıradan (vurgusuz) düğme renkleri -->
+                    <SolidColorBrush x:Key="ButtonBackground" Color="#F3EBD3" />
+                    <SolidColorBrush x:Key="ButtonBackgroundPointerOver" Color="#EADFBF" />
+                    <SolidColorBrush x:Key="ButtonBackgroundPressed" Color="#DFD2AC" />
+                    <SolidColorBrush x:Key="ButtonBackgroundDisabled" Color="#80F3EBD3" />
+                    <SolidColorBrush x:Key="ButtonForeground" Color="#3A2A2C" />
+                    <SolidColorBrush x:Key="ButtonForegroundPointerOver" Color="#3A2A2C" />
+                    <SolidColorBrush x:Key="ButtonForegroundPressed" Color="#3A2A2C" />
+                    <SolidColorBrush x:Key="ButtonForegroundDisabled" Color="#8C7F73" />
+                    <SolidColorBrush x:Key="ButtonBorderBrush" Color="#D9C99A" />
+                    <SolidColorBrush x:Key="ButtonBorderBrushPointerOver" Color="#D9C99A" />
+                    <SolidColorBrush x:Key="ButtonBorderBrushPressed" Color="#D9C99A" />
+                    <SolidColorBrush x:Key="ButtonBorderBrushDisabled" Color="#D9C99A" />
                 </ResourceDictionary>
                 <ResourceDictionary x:Key="Dark">
                     <SolidColorBrush x:Key="KartArkaPlani" Color="#251D20" />
@@ -83,6 +97,20 @@
                     <SolidColorBrush x:Key="BilgiKenari" Color="#9BB7D4" />
                     <SolidColorBrush x:Key="BildirimArkaPlani" Color="#F3EBD3" />
                     <SolidColorBrush x:Key="BildirimYazi" Color="#2B1B1E" />
+
+                    <!-- Fluent'in sıradan (vurgusuz) düğme renkleri -->
+                    <SolidColorBrush x:Key="ButtonBackground" Color="#3A2E31" />
+                    <SolidColorBrush x:Key="ButtonBackgroundPointerOver" Color="#4A3C40" />
+                    <SolidColorBrush x:Key="ButtonBackgroundPressed" Color="#55464A" />
+                    <SolidColorBrush x:Key="ButtonBackgroundDisabled" Color="#803A2E31" />
+                    <SolidColorBrush x:Key="ButtonForeground" Color="#F3EBD3" />
+                    <SolidColorBrush x:Key="ButtonForegroundPointerOver" Color="#F3EBD3" />
+                    <SolidColorBrush x:Key="ButtonForegroundPressed" Color="#F3EBD3" />
+                    <SolidColorBrush x:Key="ButtonForegroundDisabled" Color="#8C7F81" />
+                    <SolidColorBrush x:Key="ButtonBorderBrush" Color="#55464A" />
+                    <SolidColorBrush x:Key="ButtonBorderBrushPointerOver" Color="#55464A" />
+                    <SolidColorBrush x:Key="ButtonBorderBrushPressed" Color="#55464A" />
+                    <SolidColorBrush x:Key="ButtonBorderBrushDisabled" Color="#55464A" />
                 </ResourceDictionary>
             </ResourceDictionary.ThemeDictionaries>
 
@@ -198,37 +226,124 @@
             <Setter Property="Foreground" Value="{DynamicResource UstSeritYazi}" />
         </Style>
 
-        <!-- ================================================ Sol menü -->
-        <Style Selector="ListBox.sol-menu">
+        <Style Selector="Button.serit:disabled /template/ ContentPresenter#PART_ContentPresenter">
             <Setter Property="Background" Value="Transparent" />
-            <Setter Property="Padding" Value="0" />
+            <Setter Property="Foreground" Value="{DynamicResource UstSeritYazi}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource UstSeritYazi}" />
         </Style>
-        <Style Selector="ListBox.sol-menu ListBoxItem">
+
+        <!-- ================================================ Sol menü -->
+        <Style Selector="Button.sol-menu">
             <Setter Property="Margin" Value="0,2" />
             <Setter Property="Padding" Value="14,11" />
             <Setter Property="CornerRadius" Value="8" />
             <Setter Property="FontSize" Value="15" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="HorizontalContentAlignment" Value="Left" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Background" Value="Transparent" />
             <Setter Property="Foreground" Value="{DynamicResource MenuYazi}" />
         </Style>
-        <Style Selector="ListBox.sol-menu ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Style Selector="Button.sol-menu:pointerover /template/ ContentPresenter#PART_ContentPresenter">
             <Setter Property="Background" Value="{DynamicResource MenuUzerindeArkaPlani}" />
             <Setter Property="Foreground" Value="{DynamicResource MenuYazi}" />
         </Style>
-        <Style Selector="ListBox.sol-menu ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="{DynamicResource MenuSeciliArkaPlani}" />
-            <Setter Property="Foreground" Value="{DynamicResource MenuSeciliYazi}" />
+        <Style Selector="Button.sol-menu:disabled /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="{DynamicResource MenuYazi}" />
         </Style>
-        <Style Selector="ListBox.sol-menu ListBoxItem:selected:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Style Selector="Button.sol-menu.secili /template/ ContentPresenter#PART_ContentPresenter">
             <Setter Property="Background" Value="{DynamicResource MenuSeciliArkaPlani}" />
             <Setter Property="Foreground" Value="{DynamicResource MenuSeciliYazi}" />
         </Style>
 
-        <!-- ================================================ Bildirim (sağ alt) -->
+        <!-- ================================================ Dokunmalı kartlar -->
+        <!-- Görünüşü tamamen içindeki karttan gelen düğme (masa ve ürün kartları) -->
+        <Style Selector="Button.yalin">
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="CornerRadius" Value="10" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="VerticalContentAlignment" Value="Stretch" />
+        </Style>
+        <Style Selector="Button.yalin /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="Transparent" />
+        </Style>
+        <Style Selector="Button.yalin:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Opacity" Value="0.88" />
+        </Style>
+        <Style Selector="Button.yalin:pressed /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Opacity" Value="0.7" />
+        </Style>
+        <Style Selector="Button.yalin:disabled /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="Transparent" />
+        </Style>
+
+        <!-- Adisyon satırı ve kartlardaki orta boy düğmeler -->
+        <Style Selector="Button.orta">
+            <Setter Property="MinHeight" Value="40" />
+            <Setter Property="MinWidth" Value="40" />
+            <Setter Property="Padding" Value="12,6" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
+        <!-- Kartlardaki hazır seçenekler (not, kişi sayısı, yüzde); seçiliyken bordo -->
+        <!-- Odak almazlar: seçenek dokunulduktan sonra Enter, seçeneği yeniden basmak yerine kartı onaylar -->
+        <Style Selector="Button.hazir-secenek">
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="MinHeight" Value="44" />
+            <Setter Property="MinWidth" Value="52" />
+            <Setter Property="Padding" Value="14,8" />
+            <Setter Property="Margin" Value="0,0,8,8" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Button.hazir-secenek.secili /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource MenuSeciliArkaPlani}" />
+            <Setter Property="Foreground" Value="{DynamicResource MenuSeciliYazi}" />
+        </Style>
+
+        <!-- Bölge ve kategori sekmeleri -->
+        <Style Selector="TabStrip.buyuk TabStripItem">
+            <Setter Property="FontSize" Value="16" />
+            <Setter Property="FontWeight" Value="Medium" />
+            <Setter Property="MinHeight" Value="44" />
+            <Setter Property="Padding" Value="10,6" />
+        </Style>
+
+        <!-- Açılır menüler; satırlar dokunmatiğe uygun yükseklikte -->
+        <Style Selector="MenuFlyoutPresenter">
+            <Setter Property="Background" Value="{DynamicResource KartArkaPlani}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource KartKenari}" />
+            <Setter Property="CornerRadius" Value="8" />
+        </Style>
+        <Style Selector="MenuFlyoutPresenter MenuItem">
+            <Setter Property="MinHeight" Value="44" />
+            <Setter Property="FontSize" Value="15" />
+        </Style>
+
+        <!-- Pencerenin üstünde açılan kartlar -->
+        <Style Selector="Border.kaplama-karti">
+            <Setter Property="Width" Value="460" />
+            <Setter Property="MaxHeight" Value="600" />
+            <Setter Property="Padding" Value="24" />
+            <Setter Property="CornerRadius" Value="10" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Background" Value="{DynamicResource KartArkaPlani}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource KartKenari}" />
+            <Setter Property="BoxShadow" Value="0 8 32 0 #50000000" />
+        </Style>
+
+        <!-- ================================================ Bildirim (sol alt) -->
         <Style Selector="Border.bildirim">
             <Setter Property="Background" Value="{DynamicResource BildirimArkaPlani}" />
             <Setter Property="CornerRadius" Value="8" />
             <Setter Property="Padding" Value="16,12" />
-            <Setter Property="MinWidth" Value="260" />
+            <Setter Property="MinWidth" Value="200" />
             <Setter Property="MaxWidth" Value="420" />
             <Setter Property="BoxShadow" Value="0 4 16 0 #40000000" />
         </Style>

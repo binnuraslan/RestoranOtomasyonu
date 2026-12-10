@@ -3,7 +3,7 @@ using Avalonia.Threading;
 
 namespace RestoranOtomasyonu.Desktop.Altyapi;
 
-/// <summary>Sağ altta birkaç saniye görünüp kaybolan kısa bildirim.</summary>
+/// <summary>Sol altta birkaç saniye görünüp kaybolan kısa bildirim.</summary>
 public sealed record Bildirim(string Mesaj);
 
 /// <summary>
