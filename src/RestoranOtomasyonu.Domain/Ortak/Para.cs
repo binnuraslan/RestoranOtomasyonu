@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text.RegularExpressions;
 using RestoranOtomasyonu.Domain.Istisnalar;
 
 namespace RestoranOtomasyonu.Domain.Ortak;
@@ -16,7 +17,7 @@ namespace RestoranOtomasyonu.Domain.Ortak;
 /// Bu yüzden uygulamanın hiçbir yerinde "−5 TL" ya da "10,005 TL" gibi bir tutar oluşamaz.
 /// </para>
 /// </remarks>
-public readonly record struct Para : IComparable<Para>
+public readonly partial record struct Para : IComparable<Para>
 {
     private static readonly CultureInfo TurkceKultur = CultureInfo.GetCultureInfo("tr-TR");
 
@@ -40,6 +41,28 @@ public readonly record struct Para : IComparable<Para>
     public decimal Tutar { get; }
 
     public bool SifirMi => Tutar == 0m;
+
+    /// <summary>
+    /// Kullanıcının yazdığı tutarı okur. Kuruş ayırıcı olarak virgül de nokta da kabul edilir; noktadan sonra tam
+    /// üç basamak varsa nokta binlik ayırıcıdır: "1250", "1.250", "1250,5", "1.250,50" ve "12.50" geçerlidir.
+    /// </summary>
+    /// <returns>Metin geçerli bir tutarsa <c>true</c>.</returns>
+    public static bool TryParse(string? metin, out Para para)
+    {
+        para = Sifir;
+        var temiz = metin?.Trim() ?? string.Empty;
+        if (BinlikAyiricili().IsMatch(temiz))
+        {
+            temiz = temiz.Replace(".", string.Empty);
+        }
+        else if (!Duz().IsMatch(temiz))
+        {
+            return false;
+        }
+
+        para = new Para(decimal.Parse(temiz.Replace(',', '.'), NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture));
+        return true;
+    }
 
     /// <summary>Hesaplama sonucu ortaya çıkan tutarı kuruşa yuvarlayarak (0,005 yukarı) <see cref="Para"/> oluşturur.</summary>
     public static Para Yuvarla(decimal tutar)
@@ -115,4 +138,10 @@ public readonly record struct Para : IComparable<Para>
     {
         return Tutar.ToString("C2", TurkceKultur);
     }
+
+    [GeneratedRegex(@"^[1-9][0-9]{0,2}(\.[0-9]{3}){1,2}(,[0-9]{1,2})?$")]
+    private static partial Regex BinlikAyiricili();
+
+    [GeneratedRegex("^[0-9]{1,9}([.,][0-9]{1,2})?$")]
+    private static partial Regex Duz();
 }
