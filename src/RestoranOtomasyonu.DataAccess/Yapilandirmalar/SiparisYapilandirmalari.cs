@@ -17,6 +17,7 @@ internal sealed class SiparisYapilandirmasi : IEntityTypeConfiguration<Siparis>
             tablo.EnumKisiti<Siparis, IndirimTuru>("indirim_turu");
             tablo.HasCheckConstraint("ck_siparisler_kisi_sayisi", $"kisi_sayisi BETWEEN 1 AND {Siparis.EnFazlaKisi}");
             tablo.HasCheckConstraint("ck_siparisler_kapanis", "(durum = 'Acik') = (kapanis_zamani IS NULL)");
+            tablo.HasCheckConstraint("ck_siparisler_hesap_istendi", "hesap_istendi_zamani IS NULL OR durum = 'Acik'");
             tablo.HasCheckConstraint("ck_siparisler_iptal_nedeni", "(durum = 'IptalEdildi') = (iptal_nedeni IS NOT NULL)");
             tablo.HasCheckConstraint(
                 "ck_siparisler_indirim",

@@ -290,6 +290,58 @@ public class SiparisServisiTestleri
         Assert.Equal(rezervasyon.Id, durumlar[2].Rezervasyon!.Id);
     }
 
+    [Fact]
+    public async Task HesapIsteyenMasa_SalonPlanindaIsaretlenmeli_KasadaEnUsteCikmali()
+    {
+        var ilk = await _ortam.SiparisServisi.MasaAcAsync(_ortam.Masa2.Id, 2);
+        var (siparisId, _) = await GonderilmisAdanaMasa3teAsync();
+
+        var siparis = await _ortam.SiparisServisi.HesapIsteAsync(siparisId);
+        var durumlar = await _ortam.SalonServisi.MasaDurumlariAsync();
+        _ortam.OturumAc(_ortam.Kasiyer);
+        var hesaplar = await _ortam.OdemeServisi.AcikHesaplariListeleAsync();
+
+        Assert.Equal(_ortam.Simdi, siparis.HesapIstendiZamani);
+        Assert.True(durumlar.Single(d => d.MasaId == _ortam.Masa3.Id).Siparis!.HesapIstendiMi);
+        Assert.False(durumlar.Single(d => d.MasaId == _ortam.Masa2.Id).Siparis!.HesapIstendiMi);
+        Assert.Equal([siparisId, ilk.Id], hesaplar.Select(h => h.Id));
+    }
+
+    [Fact]
+    public async Task HesapIstegiGeriAlinabilmeli_VeSiparisYetkisiGerektirmeli()
+    {
+        var (siparisId, _) = await GonderilmisAdanaAsync();
+        await _ortam.SiparisServisi.HesapIsteAsync(siparisId);
+
+        var siparis = await _ortam.SiparisServisi.HesapIsteginiGeriAlAsync(siparisId);
+
+        Assert.False(siparis.HesapIstendiMi);
+        _ortam.OturumAc(_ortam.Asci);
+        await Assert.ThrowsAsync<YetkisizIslemIstisnasi>(() => _ortam.SiparisServisi.HesapIsteAsync(siparisId));
+    }
+
+    [Fact]
+    public async Task KalemNotu_MutfagaGonderilmedenDegistirilebilmeli()
+    {
+        var siparis = await _ortam.MasaAcVeEkleAsync((_ortam.Adana, 1));
+        var kalemId = siparis.Kalemler.Single().Id;
+
+        siparis = await _ortam.SiparisServisi.KalemNotunuDegistirAsync(siparis.Id, kalemId, "acısız");
+
+        Assert.Equal("acısız", siparis.Kalemler.Single().Not);
+        await _ortam.SiparisServisi.MutfagaGonderAsync(siparis.Id);
+        await Assert.ThrowsAsync<GecersizIslemIstisnasi>(
+            () => _ortam.SiparisServisi.KalemNotunuDegistirAsync(siparis.Id, kalemId, "bol acılı"));
+    }
+
+    private async Task<(int SiparisId, int KalemId)> GonderilmisAdanaMasa3teAsync()
+    {
+        var siparis = await _ortam.SiparisServisi.MasaAcAsync(_ortam.Masa3.Id, 2);
+        await _ortam.SiparisServisi.KalemEkleAsync(siparis.Id, _ortam.Adana.Id);
+        siparis = await _ortam.SiparisServisi.MutfagaGonderAsync(siparis.Id);
+        return (siparis.Id, siparis.Kalemler.Single().Id);
+    }
+
     private async Task<(int SiparisId, int KalemId)> GonderilmisAdanaAsync()
     {
         var siparis = await _ortam.MasaAcVeEkleAsync((_ortam.Adana, 1));

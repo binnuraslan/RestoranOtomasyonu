@@ -1,5 +1,6 @@
 using RestoranOtomasyonu.Domain.Istisnalar;
 using RestoranOtomasyonu.Domain.Menu;
+using RestoranOtomasyonu.Domain.Odemeler;
 using RestoranOtomasyonu.Domain.Ortak;
 using RestoranOtomasyonu.Domain.Salon;
 using RestoranOtomasyonu.Domain.Siparisler;
@@ -292,6 +293,115 @@ public class SiparisTestleri
 
         siparis.MasaDegistir(yeniMasa);
         Assert.Same(yeniMasa, siparis.Masa);
+    }
+
+    [Fact]
+    public void HesapIste_IsaretlemeliVeGeriAlinabilmeli()
+    {
+        var siparis = GonderilmisSiparis();
+
+        siparis.HesapIste(Simdi.AddMinutes(40));
+
+        Assert.Equal(Simdi.AddMinutes(40), siparis.HesapIstendiZamani);
+        Assert.Throws<GecersizIslemIstisnasi>(() => siparis.HesapIste(Simdi.AddMinutes(41)));
+
+        siparis.HesapIsteginiGeriAl();
+
+        Assert.False(siparis.HesapIstendiMi);
+        Assert.Throws<GecersizIslemIstisnasi>(siparis.HesapIsteginiGeriAl);
+    }
+
+    [Fact]
+    public void HesapIste_BosYaDaGonderilmemisKalemliSiparisteReddedilmeli()
+    {
+        var siparis = AcikSiparis();
+        Assert.Throws<GecersizIslemIstisnasi>(() => siparis.HesapIste(Simdi));
+
+        siparis.KalemEkle(TestVerisi.Urun(), 1, Simdi);
+        var hata = Assert.Throws<GecersizIslemIstisnasi>(() => siparis.HesapIste(Simdi));
+
+        Assert.StartsWith("Mutfağa gönderilmemiş kalemler var", hata.Message);
+        Assert.False(siparis.HesapIstendiMi);
+    }
+
+    [Fact]
+    public void HesapIstegi_YeniUrunEklenince_OdemeTamamlaninca_VeIptaldeKalkmali()
+    {
+        var urunEklenen = GonderilmisSiparis();
+        urunEklenen.HesapIste(Simdi);
+        urunEklenen.KalemEkle(TestVerisi.Urun("Çay", 20m), 1, Simdi);
+        Assert.False(urunEklenen.HesapIstendiMi);
+
+        var odenen = GonderilmisSiparis();
+        odenen.HesapIste(Simdi);
+        odenen.OdemeAl(new KartOdeme(new Para(100m), TestVerisi.Kasiyer(), Simdi));
+        Assert.True(odenen.HesapIstendiMi); // kısmi ödeme: hesap hâlâ bekliyor
+        odenen.OdemeAl(new KartOdeme(odenen.KalanTutar, TestVerisi.Kasiyer(), Simdi));
+        Assert.False(odenen.AcikMi);
+        Assert.False(odenen.HesapIstendiMi);
+
+        var iptalEdilen = GonderilmisSiparis();
+        iptalEdilen.HesapIste(Simdi);
+        iptalEdilen.IptalEt(TestVerisi.Yonetici(), "Müşteri ayrıldı", Simdi);
+        Assert.False(iptalEdilen.HesapIstendiMi);
+    }
+
+    [Fact]
+    public void KalemNotunuDegistir_NotuGuncellemeli_BosNotuSilmeli()
+    {
+        var siparis = AcikSiparis();
+        var kalem = siparis.KalemEkle(TestVerisi.Urun(), 1, Simdi);
+
+        siparis.KalemNotunuDegistir(kalem, "  acısız ");
+        Assert.Equal("acısız", kalem.Not);
+
+        siparis.KalemNotunuDegistir(kalem, " ");
+        Assert.Null(kalem.Not);
+    }
+
+    [Fact]
+    public void KalemNotunuDegistir_AyniNotluSatirlaBirlesmeli()
+    {
+        var siparis = AcikSiparis();
+        var urun = TestVerisi.Urun();
+        var acisiz = siparis.KalemEkle(urun, 2, Simdi, "acısız");
+        var notsuz = siparis.KalemEkle(urun, 1, Simdi);
+
+        siparis.KalemNotunuDegistir(notsuz, "acısız");
+
+        Assert.Same(acisiz, Assert.Single(siparis.Kalemler));
+        Assert.Equal(3, acisiz.Adet);
+    }
+
+    [Fact]
+    public void KalemNotunuDegistir_FiyatiFarkliSatirlaBirlesmemeli()
+    {
+        var siparis = AcikSiparis();
+        var urun = TestVerisi.Urun(fiyat: 320m);
+        siparis.KalemEkle(urun, 1, Simdi, "acısız");
+        urun.FiyatDegistir(new Para(400m), Simdi);
+        var yeniFiyatli = siparis.KalemEkle(urun, 1, Simdi);
+
+        siparis.KalemNotunuDegistir(yeniFiyatli, "acısız");
+
+        Assert.Equal(2, siparis.Kalemler.Count);
+        Assert.Equal(new Para(720m), siparis.ToplamTutar);
+    }
+
+    [Fact]
+    public void KalemNotunuDegistir_GonderilmisKalemdeReddedilmeli()
+    {
+        var siparis = GonderilmisSiparis();
+
+        Assert.Throws<GecersizIslemIstisnasi>(() => siparis.KalemNotunuDegistir(siparis.Kalemler.Single(), "acısız"));
+    }
+
+    private static Siparis GonderilmisSiparis()
+    {
+        var siparis = AcikSiparis();
+        siparis.KalemEkle(TestVerisi.Urun(), 1, Simdi);
+        siparis.MutfagaGonder(Simdi);
+        return siparis;
     }
 
     private static (Siparis Siparis, Malzeme Kiyma, Malzeme Lavas) ReceteliSiparis(decimal kiymaStogu)

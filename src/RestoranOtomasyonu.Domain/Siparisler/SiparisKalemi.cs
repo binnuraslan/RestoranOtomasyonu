@@ -129,6 +129,11 @@ public class SiparisKalemi : Varlik
         Adet = Kontrol.Aralikta(adet, 1, EnFazlaAdet, "Adet");
     }
 
+    internal void NotDegistir(string? not)
+    {
+        Not = Kontrol.IstegeBagliMetin(not, "Not", NotEnUzun);
+    }
+
     internal void MutfagaGonder(DateTime zaman)
     {
         DurumDegistir(KalemDurumu.MutfakSirasinda);

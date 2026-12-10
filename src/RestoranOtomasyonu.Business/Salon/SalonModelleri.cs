@@ -39,12 +39,15 @@ public sealed record AcikMasaBilgisi(
     int KisiSayisi,
     string GarsonAdi,
     DateTime AcilisZamani,
+    DateTime? HesapIstendiZamani,
     Para ToplamTutar,
     Para KalanTutar,
     bool GonderilmemisKalemVarMi,
     int MutfaktakiSayisi,
     int ServisBekleyenSayisi)
 {
+    public bool HesapIstendiMi => HesapIstendiZamani is not null;
+
     internal static AcikMasaBilgisi Olustur(Siparis siparis)
     {
         return new AcikMasaBilgisi(
@@ -52,6 +55,7 @@ public sealed record AcikMasaBilgisi(
             siparis.KisiSayisi,
             siparis.Garson.AdSoyad,
             siparis.AcilisZamani,
+            siparis.HesapIstendiZamani,
             siparis.ToplamTutar,
             siparis.KalanTutar,
             siparis.GonderilmemisKalemVarMi,

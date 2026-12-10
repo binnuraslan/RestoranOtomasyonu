@@ -793,6 +793,10 @@ namespace RestoranOtomasyonu.DataAccess.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("guncelleme_zamani");
 
+                    b.Property<DateTime?>("HesapIstendiZamani")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("hesap_istendi_zamani");
+
                     b.Property<decimal?>("IndirimDegeri")
                         .HasPrecision(10, 2)
                         .HasColumnType("numeric(10,2)")
@@ -864,6 +868,8 @@ namespace RestoranOtomasyonu.DataAccess.Migrations
                     b.ToTable("siparisler", null, t =>
                         {
                             t.HasCheckConstraint("ck_siparisler_durum", "durum IN ('Acik', 'Kapandi', 'IptalEdildi')");
+
+                            t.HasCheckConstraint("ck_siparisler_hesap_istendi", "hesap_istendi_zamani IS NULL OR durum = 'Acik'");
 
                             t.HasCheckConstraint("ck_siparisler_indirim", "(indirim_turu IS NULL AND indirim_degeri IS NULL AND indirim_nedeni IS NULL AND indirim_uygulayan_id IS NULL) OR (indirim_turu = 'Yuzde' AND indirim_degeri > 0 AND indirim_degeri <= 100 AND indirim_nedeni IS NOT NULL) OR (indirim_turu = 'Tutar' AND indirim_degeri > 0 AND indirim_nedeni IS NOT NULL)");
 

@@ -66,6 +66,12 @@ public class Siparis : DenetlenebilirVarlik
     /// <summary>Hesabın kapandığı ya da siparişin iptal edildiği an.</summary>
     public DateTime? KapanisZamani { get; private set; }
 
+    /// <summary>
+    /// Müşterinin hesabı istediği an; istenmediyse <c>null</c>. Salon planında ve kasada öne çıkarılır.
+    /// Siparişe yeni ürün eklenince ya da sipariş kapanınca kendiliğinden kalkar.
+    /// </summary>
+    public DateTime? HesapIstendiZamani { get; private set; }
+
     /// <summary>Siparişin geneline ait not (ör. "doğum günü, tatlıya mum").</summary>
     public string? Not { get; private set; }
 
@@ -89,6 +95,8 @@ public class Siparis : DenetlenebilirVarlik
     public IReadOnlyCollection<Odeme> Odemeler => _odemeler.AsReadOnly();
 
     public bool AcikMi => Durum == SiparisDurumu.Acik;
+
+    public bool HesapIstendiMi => HesapIstendiZamani is not null;
 
     /// <summary>Saklanan tür ve değerden kurulan indirim nesnesi; indirim yoksa <c>null</c>.</summary>
     public Indirim? Indirim =>
@@ -124,16 +132,46 @@ public class Siparis : DenetlenebilirVarlik
         }
 
         var temizNot = Kontrol.IstegeBagliMetin(not, "Not", SiparisKalemi.NotEnUzun);
-        var mevcut = _kalemler.Find(k => k.BeklemedeMi && k.Urun.AyniKayitMi(urun) && k.Not == temizNot);
-        if (mevcut is not null)
+        var kalem = _kalemler.Find(k => k.BeklemedeMi && k.Urun.AyniKayitMi(urun) && k.Not == temizNot);
+        if (kalem is not null)
         {
-            mevcut.AdetDegistir(mevcut.Adet + Kontrol.Pozitif(adet, "Adet"));
-            return mevcut;
+            kalem.AdetDegistir(kalem.Adet + Kontrol.Pozitif(adet, "Adet"));
+        }
+        else
+        {
+            kalem = new SiparisKalemi(urun, adet, temizNot, zaman);
+            _kalemler.Add(kalem);
         }
 
-        var kalem = new SiparisKalemi(urun, adet, temizNot, zaman);
-        _kalemler.Add(kalem);
+        // Müşteri sipariş vermeyi sürdürüyor; hesap isteği geçerliliğini yitirir.
+        HesapIstendiZamani = null;
         return kalem;
+    }
+
+    /// <summary>
+    /// Henüz mutfağa gönderilmemiş kalemin notunu değiştirir. Aynı ürün, aynı fiyat ve yeni notla bekleyen
+    /// başka bir satır varsa iki satır birleşir (<see cref="KalemEkle"/> ile aynı kural).
+    /// </summary>
+    /// <exception cref="GecersizIslemIstisnasi">Kalem mutfağa gönderilmişse.</exception>
+    public void KalemNotunuDegistir(SiparisKalemi kalem, string? not)
+    {
+        AcikOlmali();
+        BekleyenKalemOlmali(kalem, "notu değiştirilemez");
+        var temizNot = Kontrol.IstegeBagliMetin(not, "Not", SiparisKalemi.NotEnUzun);
+
+        var ayni = _kalemler.Find(k => k != kalem
+            && k.BeklemedeMi
+            && k.Urun.AyniKayitMi(kalem.Urun)
+            && k.BirimFiyat == kalem.BirimFiyat
+            && k.Not == temizNot);
+        if (ayni is null)
+        {
+            kalem.NotDegistir(temizNot);
+            return;
+        }
+
+        ayni.AdetDegistir(ayni.Adet + kalem.Adet);
+        _kalemler.Remove(kalem);
     }
 
     /// <exception cref="GecersizIslemIstisnasi">Kalem mutfağa gönderilmişse.</exception>
@@ -230,6 +268,35 @@ public class Siparis : DenetlenebilirVarlik
         kalem.IptalEt(neden);
     }
 
+    /// <summary>Müşteri hesabı istedi; masa salon planında ve kasada öne çıkar.</summary>
+    /// <exception cref="GecersizIslemIstisnasi">
+    /// Hesap zaten istenmişse, mutfağa gönderilmemiş kalem varsa ya da siparişte geçerli kalem yoksa.
+    /// </exception>
+    public void HesapIste(DateTime zaman)
+    {
+        AcikOlmali();
+        if (HesapIstendiMi)
+        {
+            throw new GecersizIslemIstisnasi($"{Masa} için hesap zaten istendi.");
+        }
+
+        KapanabilirOlmali();
+        HesapIstendiZamani = Kontrol.Utc(zaman, "Hesap isteme zamanı");
+    }
+
+    /// <summary>Yanlışlıkla işaretlenen hesap isteğini geri alır.</summary>
+    /// <exception cref="GecersizIslemIstisnasi">Hesap istenmemişse.</exception>
+    public void HesapIsteginiGeriAl()
+    {
+        AcikOlmali();
+        if (!HesapIstendiMi)
+        {
+            throw new GecersizIslemIstisnasi($"{Masa} için geri alınacak bir hesap isteği yok.");
+        }
+
+        HesapIstendiZamani = null;
+    }
+
     /// <summary>Siparişe yönetici onayıyla indirim uygular; önceki indirimin yerine geçer.</summary>
     /// <exception cref="YetkisizIslemIstisnasi">Uygulayanın indirim yetkisi yoksa.</exception>
     /// <exception cref="OdemeTutariAsildiIstisnasi">İndirim, hesabı alınmış ödemenin altına düşürecekse.</exception>
@@ -288,8 +355,7 @@ public class Siparis : DenetlenebilirVarlik
         }
 
         IptalNedeni = temizNeden;
-        KapanisZamani = kapanis;
-        Durum = SiparisDurumu.IptalEdildi;
+        Bitir(SiparisDurumu.IptalEdildi, kapanis);
     }
 
     /// <summary>
@@ -315,8 +381,7 @@ public class Siparis : DenetlenebilirVarlik
         _odemeler.Add(odeme);
         if (KalanTutar.SifirMi)
         {
-            KapanisZamani = odeme.Zaman;
-            Durum = SiparisDurumu.Kapandi;
+            Bitir(SiparisDurumu.Kapandi, odeme.Zaman);
         }
     }
 
@@ -334,8 +399,7 @@ public class Siparis : DenetlenebilirVarlik
         }
 
         KapanabilirOlmali();
-        KapanisZamani = Kontrol.Utc(zaman, "Kapanış zamanı");
-        Durum = SiparisDurumu.Kapandi;
+        Bitir(SiparisDurumu.Kapandi, Kontrol.Utc(zaman, "Kapanış zamanı"));
     }
 
     /// <summary>
@@ -396,6 +460,14 @@ public class Siparis : DenetlenebilirVarlik
         {
             throw new GecersizIslemIstisnasi($"Sipariş açık değil ({Durum.GorunenAd()}); değişiklik yapılamaz.");
         }
+    }
+
+    /// <summary>Siparişi kapatır ya da iptal eder; masa boşalır.</summary>
+    private void Bitir(SiparisDurumu durum, DateTime zaman)
+    {
+        Durum = durum;
+        KapanisZamani = zaman;
+        HesapIstendiZamani = null;
     }
 
     private void KapanabilirOlmali()

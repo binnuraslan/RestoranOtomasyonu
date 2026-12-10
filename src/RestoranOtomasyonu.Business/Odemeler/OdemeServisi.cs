@@ -24,12 +24,18 @@ public sealed record OdemeSonucu(SiparisDetayi Siparis, Para? ParaUstu)
 /// </summary>
 public sealed class OdemeServisi(IDepo<Siparis> siparisler, IslemBaglami baglam)
 {
-    /// <summary>Açık siparişler (ödenmeyi bekleyen masalar); masa numarasına göre.</summary>
+    /// <summary>
+    /// Açık siparişler (ödenmeyi bekleyen masalar): önce hesabı isteyenler (ilk isteyen en üstte),
+    /// sonra diğerleri masa numarasına göre.
+    /// </summary>
     public async Task<IReadOnlyList<SiparisDetayi>> AcikHesaplariListeleAsync(CancellationToken iptal = default)
     {
         await baglam.PersonelAsync(Yetki.OdemeAlma, iptal);
         var liste = await siparisler.ListeleAsync(s => s.Durum == SiparisDurumu.Acik, iptal);
-        return liste.OrderBy(s => s.Masa.No).Select(s => SiparisDetayi.Olustur(s, baglam.Simdi)).ToList();
+        return liste
+            .OrderBy(s => s.HesapIstendiZamani ?? DateTime.MaxValue).ThenBy(s => s.Masa.No)
+            .Select(s => SiparisDetayi.Olustur(s, baglam.Simdi))
+            .ToList();
     }
 
     public async Task<SiparisDetayi> HesapGetirAsync(int siparisId, CancellationToken iptal = default)
