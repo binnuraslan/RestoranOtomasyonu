@@ -1,0 +1,15 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:RestoranOtomasyonu.Desktop.ViewModels"
+             x:Class="RestoranOtomasyonu.Desktop.Views.YapimdaView"
+             x:DataType="vm:YapimdaViewModel">
+
+    <StackPanel Margin="32" Spacing="8">
+        <TextBlock Text="{Binding Baslik}" Classes="sayfa-baslik" />
+        <TextBlock Text="{Binding Aciklama}" Classes="ikincil" />
+        <Border Classes="kart bilgi" Margin="0,16,0,0" HorizontalAlignment="Left">
+            <TextBlock Text="Bu ekran arayüz aşamasının sonraki adımında eklenecek." />
+        </Border>
+    </StackPanel>
+
+</UserControl>

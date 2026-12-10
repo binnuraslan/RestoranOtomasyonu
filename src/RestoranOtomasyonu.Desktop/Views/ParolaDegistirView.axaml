@@ -1,0 +1,50 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:RestoranOtomasyonu.Desktop.ViewModels"
+             x:Class="RestoranOtomasyonu.Desktop.Views.ParolaDegistirView"
+             x:DataType="vm:ParolaDegistirViewModel">
+
+    <ScrollViewer>
+        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Width="460" Spacing="16" Margin="24">
+            <TextBlock Text="{Binding Baslik}" Classes="sayfa-baslik" />
+            <TextBlock Text="{Binding Aciklama}" Classes="ikincil" TextWrapping="Wrap" />
+
+            <Border Classes="kart">
+                <StackPanel Spacing="14">
+                    <Border Classes="kart hata" IsVisible="{Binding HataVar}">
+                        <TextBlock Text="{Binding HataMesaji}" TextWrapping="Wrap" />
+                    </Border>
+
+                    <StackPanel Spacing="4">
+                        <Label Content="{Binding MevcutParolaEtiketi}"
+                               Target="{Binding #MevcutParolaKutusu}" />
+                        <TextBox x:Name="MevcutParolaKutusu" Classes="dokunmatik revealPasswordButton"
+                                 Text="{Binding MevcutParola}" PasswordChar="•" />
+                    </StackPanel>
+                    <StackPanel Spacing="4">
+                        <Label Content="Yeni parola" Target="{Binding #YeniParolaKutusu}" />
+                        <TextBox x:Name="YeniParolaKutusu" Classes="dokunmatik revealPasswordButton"
+                                 Text="{Binding YeniParola}" PasswordChar="•" />
+                    </StackPanel>
+                    <StackPanel Spacing="4">
+                        <Label Content="Yeni parola (tekrar)" Target="{Binding #YeniParolaTekrarKutusu}" />
+                        <TextBox x:Name="YeniParolaTekrarKutusu" Classes="dokunmatik revealPasswordButton"
+                                 Text="{Binding YeniParolaTekrar}" PasswordChar="•" />
+                        <TextBlock Text="{Binding KuralMetni}" Classes="ipucu" />
+                    </StackPanel>
+
+                    <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+                        <!-- Zorunlu modda vazgeçilemez; yalnızca çıkış yapılabilir -->
+                        <Button Grid.Column="1" Content="Çıkış yap" Classes="dokunmatik"
+                                IsVisible="{Binding Zorunlu}" Command="{Binding CikisYapCommand}" />
+                        <Button Grid.Column="1" Content="Vazgeç" Classes="dokunmatik"
+                                IsVisible="{Binding !Zorunlu}" Command="{Binding VazgecCommand}" />
+                        <Button Grid.Column="2" Content="Parolayı kaydet" Classes="accent dokunmatik"
+                                IsDefault="True" Command="{Binding KaydetCommand}" />
+                    </Grid>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+
+</UserControl>

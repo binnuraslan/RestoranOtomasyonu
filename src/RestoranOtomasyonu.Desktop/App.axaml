@@ -9,29 +9,109 @@
         <local:ViewLocator />
     </Application.DataTemplates>
 
+    <!--
+        Ruh-i Revan renk paleti (kiraz bordo, pudra mavi, krem):
+          koyu bordo #5E0B0B · kiraz bordo #7A1424 (koyu temada okunurluk için #A8323F)
+          pudra mavi #9BB7D4 · buz mavi #DCE7F2 · krem #F3EBD3 · zemin #FBF8F1
+        Görevler: bordo = üst şerit, seçili menü, ana düğmeler, dolu masa;
+                  mavi = sol menü, boş masa; krem = zemin, rezerve masa;
+                  bordo çerçeve = hesap bekleyen masa.
+    -->
     <Application.Resources>
         <ResourceDictionary>
             <ResourceDictionary.ThemeDictionaries>
                 <ResourceDictionary x:Key="Light">
-                    <SolidColorBrush x:Key="KartArkaPlani" Color="#F7F7F8" />
-                    <SolidColorBrush x:Key="KartKenari" Color="#E1E1E4" />
+                    <SolidColorBrush x:Key="KartArkaPlani" Color="#FFFDF8" />
+                    <SolidColorBrush x:Key="KartKenari" Color="#E8DFC9" />
+                    <SolidColorBrush x:Key="IkincilYazi" Color="#6B5A5C" />
+                    <SolidColorBrush x:Key="BordoYazi" Color="#7A1424" />
+
+                    <SolidColorBrush x:Key="UstSeritArkaPlani" Color="#7A1424" />
+                    <SolidColorBrush x:Key="UstSeritYazi" Color="#FBF8F1" />
+
+                    <SolidColorBrush x:Key="MenuArkaPlani" Color="#DCE7F2" />
+                    <SolidColorBrush x:Key="MenuYazi" Color="#2B3A4A" />
+                    <SolidColorBrush x:Key="MenuUzerindeArkaPlani" Color="#C9D8E8" />
+                    <SolidColorBrush x:Key="MenuSeciliArkaPlani" Color="#7A1424" />
+                    <SolidColorBrush x:Key="MenuSeciliYazi" Color="#FBF8F1" />
+
+                    <SolidColorBrush x:Key="MasaBosArkaPlani" Color="#DCE7F2" />
+                    <SolidColorBrush x:Key="MasaBosKenari" Color="#9BB7D4" />
+                    <SolidColorBrush x:Key="MasaBosYazi" Color="#2B3A4A" />
+                    <SolidColorBrush x:Key="MasaDoluArkaPlani" Color="#7A1424" />
+                    <SolidColorBrush x:Key="MasaDoluYazi" Color="#FBF8F1" />
+                    <SolidColorBrush x:Key="MasaRezerveArkaPlani" Color="#F3EBD3" />
+                    <SolidColorBrush x:Key="MasaRezerveKenari" Color="#D9C99A" />
+                    <SolidColorBrush x:Key="MasaRezerveYazi" Color="#5E4A1E" />
+                    <SolidColorBrush x:Key="MasaHesapArkaPlani" Color="#FBF8F1" />
+                    <SolidColorBrush x:Key="MasaHesapKenari" Color="#7A1424" />
+                    <SolidColorBrush x:Key="MasaHesapYazi" Color="#7A1424" />
+
+                    <SolidColorBrush x:Key="BilgiArkaPlani" Color="#DCE7F2" />
+                    <SolidColorBrush x:Key="BilgiKenari" Color="#9BB7D4" />
+                    <SolidColorBrush x:Key="BildirimArkaPlani" Color="#2B1B1E" />
+                    <SolidColorBrush x:Key="BildirimYazi" Color="#FBF8F1" />
                 </ResourceDictionary>
                 <ResourceDictionary x:Key="Dark">
-                    <SolidColorBrush x:Key="KartArkaPlani" Color="#2A2A2D" />
-                    <SolidColorBrush x:Key="KartKenari" Color="#3C3C40" />
+                    <SolidColorBrush x:Key="KartArkaPlani" Color="#251D20" />
+                    <SolidColorBrush x:Key="KartKenari" Color="#3A2E31" />
+                    <SolidColorBrush x:Key="IkincilYazi" Color="#A89A9C" />
+                    <SolidColorBrush x:Key="BordoYazi" Color="#D9707C" />
+
+                    <SolidColorBrush x:Key="UstSeritArkaPlani" Color="#5E0B0B" />
+                    <SolidColorBrush x:Key="UstSeritYazi" Color="#F3EBD3" />
+
+                    <SolidColorBrush x:Key="MenuArkaPlani" Color="#1F2731" />
+                    <SolidColorBrush x:Key="MenuYazi" Color="#C9D8E8" />
+                    <SolidColorBrush x:Key="MenuUzerindeArkaPlani" Color="#2A3542" />
+                    <SolidColorBrush x:Key="MenuSeciliArkaPlani" Color="#A8323F" />
+                    <SolidColorBrush x:Key="MenuSeciliYazi" Color="#FBF8F1" />
+
+                    <SolidColorBrush x:Key="MasaBosArkaPlani" Color="#26323F" />
+                    <SolidColorBrush x:Key="MasaBosKenari" Color="#9BB7D4" />
+                    <SolidColorBrush x:Key="MasaBosYazi" Color="#DCE7F2" />
+                    <SolidColorBrush x:Key="MasaDoluArkaPlani" Color="#A8323F" />
+                    <SolidColorBrush x:Key="MasaDoluYazi" Color="#FBF8F1" />
+                    <SolidColorBrush x:Key="MasaRezerveArkaPlani" Color="#3A3224" />
+                    <SolidColorBrush x:Key="MasaRezerveKenari" Color="#D9C99A" />
+                    <SolidColorBrush x:Key="MasaRezerveYazi" Color="#F3EBD3" />
+                    <SolidColorBrush x:Key="MasaHesapArkaPlani" Color="#1B1517" />
+                    <SolidColorBrush x:Key="MasaHesapKenari" Color="#D9707C" />
+                    <SolidColorBrush x:Key="MasaHesapYazi" Color="#F3EBD3" />
+
+                    <SolidColorBrush x:Key="BilgiArkaPlani" Color="#26323F" />
+                    <SolidColorBrush x:Key="BilgiKenari" Color="#9BB7D4" />
+                    <SolidColorBrush x:Key="BildirimArkaPlani" Color="#F3EBD3" />
+                    <SolidColorBrush x:Key="BildirimYazi" Color="#2B1B1E" />
                 </ResourceDictionary>
             </ResourceDictionary.ThemeDictionaries>
+
+            <SolidColorBrush x:Key="PudraMavi" Color="#9BB7D4" />
             <SolidColorBrush x:Key="HataRengi" Color="#D13438" />
             <SolidColorBrush x:Key="HataArkaPlani" Color="#D13438" Opacity="0.08" />
+            <!-- Onay kaplamasının arkasındaki ekranı soldurur -->
+            <SolidColorBrush x:Key="KaplamaArkaPlani" Color="#000000" Opacity="0.45" />
             <FontFamily x:Key="EsGenislikliYazi">Menlo, Consolas, monospace</FontFamily>
         </ResourceDictionary>
     </Application.Resources>
 
     <Application.Styles>
-        <FluentTheme />
+        <!-- Fluent temasının vurgu rengi bordo, pencere zemini krem; Classes="accent" düğmeler bordo olur -->
+        <FluentTheme>
+            <FluentTheme.Palettes>
+                <ColorPaletteResources x:Key="Light" Accent="#7A1424" RegionColor="#FBF8F1" ErrorText="#C42B1C" />
+                <ColorPaletteResources x:Key="Dark" Accent="#A8323F" RegionColor="#1B1517" ErrorText="#FF99A4" />
+            </FluentTheme.Palettes>
+        </FluentTheme>
 
+        <!-- ================================================ Yazı -->
         <Style Selector="TextBlock.marka">
             <Setter Property="FontSize" Value="32" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="{DynamicResource BordoYazi}" />
+        </Style>
+        <Style Selector="TextBlock.sayfa-baslik">
+            <Setter Property="FontSize" Value="24" />
             <Setter Property="FontWeight" Value="SemiBold" />
         </Style>
         <Style Selector="TextBlock.kart-baslik">
@@ -39,23 +119,30 @@
             <Setter Property="FontWeight" Value="SemiBold" />
         </Style>
         <Style Selector="TextBlock.ikincil">
-            <Setter Property="Opacity" Value="0.75" />
+            <Setter Property="Foreground" Value="{DynamicResource IkincilYazi}" />
         </Style>
         <Style Selector="TextBlock.ipucu">
             <Setter Property="FontSize" Value="12" />
-            <Setter Property="Opacity" Value="0.65" />
+            <Setter Property="Foreground" Value="{DynamicResource IkincilYazi}" />
         </Style>
 
+        <!-- ================================================ Kartlar -->
         <Style Selector="Border.kart">
             <Setter Property="Padding" Value="20" />
-            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="CornerRadius" Value="10" />
             <Setter Property="BorderThickness" Value="1" />
             <Setter Property="Background" Value="{DynamicResource KartArkaPlani}" />
             <Setter Property="BorderBrush" Value="{DynamicResource KartKenari}" />
         </Style>
         <Style Selector="Border.kart.hata">
+            <Setter Property="Padding" Value="14,10" />
             <Setter Property="Background" Value="{StaticResource HataArkaPlani}" />
             <Setter Property="BorderBrush" Value="{StaticResource HataRengi}" />
+        </Style>
+        <Style Selector="Border.kart.bilgi">
+            <Setter Property="Padding" Value="14,10" />
+            <Setter Property="Background" Value="{DynamicResource BilgiArkaPlani}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource BilgiKenari}" />
         </Style>
 
         <Style Selector="TextBox.komut">
@@ -63,10 +150,26 @@
             <Setter Property="FontSize" Value="12" />
         </Style>
 
+        <!-- ================================================ Düğmeler -->
+        <!-- Garson, kasa, mutfak ve giriş ekranlarında dokunmatiğe uygun büyük düğme -->
+        <Style Selector="Button.dokunmatik">
+            <Setter Property="MinHeight" Value="48" />
+            <Setter Property="Padding" Value="20,10" />
+            <Setter Property="FontSize" Value="16" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
+        <Style Selector="TextBox.dokunmatik">
+            <Setter Property="MinHeight" Value="44" />
+            <Setter Property="FontSize" Value="16" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
+
         <!-- İlk kurulumdaki büyük seçenek kartları -->
         <Style Selector="Button.secenek">
             <Setter Property="Padding" Value="20" />
-            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="CornerRadius" Value="10" />
             <Setter Property="HorizontalAlignment" Value="Stretch" />
             <Setter Property="VerticalAlignment" Value="Stretch" />
             <Setter Property="Background" Value="{DynamicResource KartArkaPlani}" />
@@ -74,6 +177,63 @@
             <Setter Property="BorderThickness" Value="1" />
             <Setter Property="HorizontalContentAlignment" Value="Left" />
             <Setter Property="VerticalContentAlignment" Value="Top" />
+        </Style>
+
+        <!-- Üst şeritteki (bordo zemin) düğmeler -->
+        <Style Selector="Button.serit">
+            <Setter Property="Foreground" Value="{DynamicResource UstSeritYazi}" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderBrush" Value="{DynamicResource UstSeritYazi}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="6" />
+            <Setter Property="Padding" Value="12,5" />
+        </Style>
+        <Style Selector="Button.serit:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#26FFFFFF" />
+            <Setter Property="Foreground" Value="{DynamicResource UstSeritYazi}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource UstSeritYazi}" />
+        </Style>
+        <Style Selector="Button.serit:pressed /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#40FFFFFF" />
+            <Setter Property="Foreground" Value="{DynamicResource UstSeritYazi}" />
+        </Style>
+
+        <!-- ================================================ Sol menü -->
+        <Style Selector="ListBox.sol-menu">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Padding" Value="0" />
+        </Style>
+        <Style Selector="ListBox.sol-menu ListBoxItem">
+            <Setter Property="Margin" Value="0,2" />
+            <Setter Property="Padding" Value="14,11" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="FontSize" Value="15" />
+            <Setter Property="Foreground" Value="{DynamicResource MenuYazi}" />
+        </Style>
+        <Style Selector="ListBox.sol-menu ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource MenuUzerindeArkaPlani}" />
+            <Setter Property="Foreground" Value="{DynamicResource MenuYazi}" />
+        </Style>
+        <Style Selector="ListBox.sol-menu ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource MenuSeciliArkaPlani}" />
+            <Setter Property="Foreground" Value="{DynamicResource MenuSeciliYazi}" />
+        </Style>
+        <Style Selector="ListBox.sol-menu ListBoxItem:selected:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource MenuSeciliArkaPlani}" />
+            <Setter Property="Foreground" Value="{DynamicResource MenuSeciliYazi}" />
+        </Style>
+
+        <!-- ================================================ Bildirim (sağ alt) -->
+        <Style Selector="Border.bildirim">
+            <Setter Property="Background" Value="{DynamicResource BildirimArkaPlani}" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="Padding" Value="16,12" />
+            <Setter Property="MinWidth" Value="260" />
+            <Setter Property="MaxWidth" Value="420" />
+            <Setter Property="BoxShadow" Value="0 4 16 0 #40000000" />
+        </Style>
+        <Style Selector="Border.bildirim TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource BildirimYazi}" />
         </Style>
     </Application.Styles>
 </Application>

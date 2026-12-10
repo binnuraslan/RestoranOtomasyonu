@@ -1,14 +1,18 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using RestoranOtomasyonu.Desktop.Altyapi;
 using RestoranOtomasyonu.Desktop.Baslangic;
 
 namespace RestoranOtomasyonu.Desktop.ViewModels;
 
 /// <summary>
 /// Açılış sayfası: veritabanını hazırlar, sorun varsa çözüm yolunu gösterir; sorun yoksa
-/// ilk kuruluma ya da (kurulum yapılmışsa) sonraki sayfaya geçer.
+/// ilk kuruluma ya da (kurulum yapılmışsa) giriş ekranına geçer.
 /// </summary>
-public sealed partial class BaslangicViewModel(VeritabaniHazirlayici hazirlayici, IGezgin gezgin) : ViewModelBase
+public sealed partial class BaslangicViewModel(
+    VeritabaniHazirlayici hazirlayici,
+    IGezgin gezgin,
+    OturumYonlendirici yonlendirici) : ViewModelBase
 {
     public string RestoranAdi => Marka.RestoranAdi;
 
@@ -37,7 +41,7 @@ public sealed partial class BaslangicViewModel(VeritabaniHazirlayici hazirlayici
         }
         else
         {
-            gezgin.Git(BilgiViewModel.KurulumYapilmis());
+            yonlendirici.Baslat();
         }
     }
 }

@@ -1,0 +1,54 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:RestoranOtomasyonu.Desktop.ViewModels"
+             x:Class="RestoranOtomasyonu.Desktop.Views.KabukView"
+             x:DataType="vm:KabukViewModel">
+
+    <Grid RowDefinitions="Auto,*" ColumnDefinitions="220,*">
+        <!-- Üst şerit: restoran adı, tarih/saat, personel, parola ve çıkış -->
+        <Border Grid.ColumnSpan="2" Background="{DynamicResource UstSeritArkaPlani}" Padding="20,10">
+            <Grid ColumnDefinitions="Auto,*,Auto">
+                <TextBlock Text="{Binding RestoranAdi}" FontSize="22" FontWeight="SemiBold"
+                           Foreground="{DynamicResource UstSeritYazi}" VerticalAlignment="Center" />
+
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10"
+                            HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding Saat.Saat}" FontSize="18" FontWeight="SemiBold"
+                               Foreground="{DynamicResource UstSeritYazi}" VerticalAlignment="Center" />
+                    <TextBlock Text="{Binding Saat.Tarih}" Foreground="{DynamicResource UstSeritYazi}"
+                               Opacity="0.85" VerticalAlignment="Center" />
+                </StackPanel>
+
+                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding PersonelBilgisi}" Foreground="{DynamicResource UstSeritYazi}"
+                               VerticalAlignment="Center" Margin="0,0,6,0" />
+                    <Button Content="Parolamı değiştir" Classes="serit" Command="{Binding ParolamiDegistirCommand}" />
+                    <Button Content="Çıkış" Classes="serit" Command="{Binding CikisYapCommand}" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Sol menü: yalnızca personelin yetkisi olan bölümler -->
+        <Border Grid.Row="1" Background="{DynamicResource MenuArkaPlani}" Padding="10,14">
+            <ListBox Classes="sol-menu" ItemsSource="{Binding MenuOgeleri}" SelectedItem="{Binding SeciliOge}">
+                <ListBox.ItemTemplate>
+                    <DataTemplate x:DataType="vm:MenuOgesi">
+                        <TextBlock Text="{Binding Baslik}" />
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </Border>
+
+        <!-- Seçilen bölümün sayfası -->
+        <Grid Grid.Row="1" Grid.Column="1" RowDefinitions="Auto,*">
+            <Border Classes="kart hata" Margin="20,16,20,0" IsVisible="{Binding HataVar}">
+                <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Text="{Binding HataMesaji}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                    <Button Grid.Column="1" Content="Kapat" Command="{Binding HatayiKapatCommand}" Margin="12,0,0,0" />
+                </Grid>
+            </Border>
+            <ContentControl Grid.Row="1" Content="{Binding Icerik}" />
+        </Grid>
+    </Grid>
+
+</UserControl>

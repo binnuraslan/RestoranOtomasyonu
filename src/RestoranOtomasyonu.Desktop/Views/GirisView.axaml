@@ -1,0 +1,51 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:RestoranOtomasyonu.Desktop.ViewModels"
+             x:Class="RestoranOtomasyonu.Desktop.Views.GirisView"
+             x:DataType="vm:GirisViewModel">
+
+    <Grid RowDefinitions="6,*">
+        <!-- Üstte ince bordo marka çizgisi -->
+        <Border Background="{DynamicResource UstSeritArkaPlani}" />
+
+        <ScrollViewer Grid.Row="1">
+            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Width="420" Spacing="20" Margin="24">
+                <StackPanel Spacing="2" HorizontalAlignment="Center">
+                    <TextBlock Text="{Binding RestoranAdi}" Classes="marka" FontSize="40" HorizontalAlignment="Center" />
+                    <TextBlock Text="Restoran Otomasyonu" Classes="ikincil" HorizontalAlignment="Center" />
+                </StackPanel>
+
+                <Border Classes="kart bilgi" IsVisible="{Binding BilgiVar}">
+                    <TextBlock Text="{Binding Bilgi}" TextWrapping="Wrap" />
+                </Border>
+
+                <Border Classes="kart">
+                    <StackPanel Spacing="14">
+                        <TextBlock Text="Giriş" Classes="kart-baslik" />
+
+                        <Border Classes="kart hata" IsVisible="{Binding HataVar}">
+                            <TextBlock Text="{Binding HataMesaji}" TextWrapping="Wrap" />
+                        </Border>
+
+                        <StackPanel Spacing="4">
+                            <Label Content="Kullanıcı adı" Target="{Binding #KullaniciAdiKutusu}" />
+                            <TextBox x:Name="KullaniciAdiKutusu" Classes="dokunmatik" Text="{Binding KullaniciAdi}" />
+                        </StackPanel>
+                        <StackPanel Spacing="4">
+                            <Label Content="Parola" Target="{Binding #ParolaKutusu}" />
+                            <TextBox x:Name="ParolaKutusu" Classes="dokunmatik revealPasswordButton"
+                                     Text="{Binding Parola}" PasswordChar="•" />
+                        </StackPanel>
+
+                        <Button Content="Giriş yap" Classes="accent dokunmatik" HorizontalAlignment="Stretch"
+                                IsDefault="True" Command="{Binding GirisYapCommand}" />
+                    </StackPanel>
+                </Border>
+
+                <TextBlock Text="Art arda 5 hatalı denemede giriş 5 dakika engellenir."
+                           Classes="ipucu" HorizontalAlignment="Center" />
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+
+</UserControl>
