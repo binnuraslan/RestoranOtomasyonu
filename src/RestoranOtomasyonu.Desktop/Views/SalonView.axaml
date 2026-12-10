@@ -1,0 +1,149 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:RestoranOtomasyonu.Desktop.ViewModels"
+             x:Class="RestoranOtomasyonu.Desktop.Views.SalonView"
+             x:DataType="vm:SalonViewModel">
+
+    <UserControl.Styles>
+        <!-- Masa kartı: boş = mavi, dolu = bordo, rezerve = krem, hesap bekleyen = bordo çerçeve -->
+        <Style Selector="Border.masa">
+            <Setter Property="CornerRadius" Value="10" />
+            <Setter Property="BorderThickness" Value="2" />
+            <Setter Property="Padding" Value="14,12" />
+        </Style>
+        <Style Selector="Border.masa.bos">
+            <Setter Property="Background" Value="{DynamicResource MasaBosArkaPlani}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource MasaBosKenari}" />
+            <Setter Property="TextElement.Foreground" Value="{DynamicResource MasaBosYazi}" />
+        </Style>
+        <Style Selector="Border.masa.dolu">
+            <Setter Property="Background" Value="{DynamicResource MasaDoluArkaPlani}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource MasaDoluArkaPlani}" />
+            <Setter Property="TextElement.Foreground" Value="{DynamicResource MasaDoluYazi}" />
+        </Style>
+        <Style Selector="Border.masa.rezerve">
+            <Setter Property="Background" Value="{DynamicResource MasaRezerveArkaPlani}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource MasaRezerveKenari}" />
+            <Setter Property="TextElement.Foreground" Value="{DynamicResource MasaRezerveYazi}" />
+        </Style>
+        <Style Selector="Border.masa.hesap">
+            <Setter Property="Background" Value="{DynamicResource MasaHesapArkaPlani}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource MasaHesapKenari}" />
+            <Setter Property="BorderThickness" Value="4" />
+            <Setter Property="Padding" Value="12,10" />
+            <Setter Property="TextElement.Foreground" Value="{DynamicResource MasaHesapYazi}" />
+        </Style>
+
+        <!-- Kartın sağ üstündeki uyarı (hazır, gönderilmedi...) -->
+        <Style Selector="Border.etiket">
+            <Setter Property="CornerRadius" Value="9" />
+            <Setter Property="Padding" Value="8,2" />
+        </Style>
+
+        <Style Selector="Border.masa.hesap Border.etiket">
+            <Setter Property="Background" Value="{DynamicResource MasaDoluArkaPlani}" />
+            <Setter Property="TextElement.Foreground" Value="{DynamicResource MasaDoluYazi}" />
+        </Style>
+        <Style Selector="Border.masa.dolu Border.etiket">
+            <Setter Property="Background" Value="{DynamicResource MasaDoluYazi}" />
+            <Setter Property="TextElement.Foreground" Value="#5E0B0B" />
+        </Style>
+
+        <!-- Alttaki renk açıklaması -->
+        <Style Selector="Border.renk">
+            <Setter Property="Width" Value="18" />
+            <Setter Property="Height" Value="18" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="CornerRadius" Value="4" />
+        </Style>
+        <Style Selector="Border.renk.hesap">
+            <Setter Property="BorderThickness" Value="3" />
+        </Style>
+    </UserControl.Styles>
+
+    <Grid RowDefinitions="Auto,Auto,Auto,*,Auto" Margin="20,16">
+        <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+            <StackPanel Orientation="Horizontal" Spacing="14">
+                <TextBlock Text="Salon" Classes="sayfa-baslik" VerticalAlignment="Center" />
+                <TextBlock Text="{Binding DurumOzeti}" Classes="ikincil" VerticalAlignment="Center" />
+            </StackPanel>
+            <TextBlock Grid.Column="2" Text="Bilgiler güncellenemedi" Foreground="{StaticResource HataRengi}"
+                       ToolTip.Tip="{Binding YenilemeHatasi}" IsVisible="{Binding YenilemeHatasiVar}"
+                       VerticalAlignment="Center" Margin="0,0,12,0" />
+            <Button Grid.Column="3" Content="Yenile" Classes="orta" Command="{Binding YenileCommand}" />
+        </Grid>
+
+        <Border Grid.Row="1" Classes="kart hata" Margin="0,12,0,0" IsVisible="{Binding HataVar}">
+            <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Text="{Binding HataMesaji}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                <Button Grid.Column="1" Content="Kapat" Command="{Binding HatayiKapatCommand}" Margin="12,0,0,0" />
+            </Grid>
+        </Border>
+
+        <!-- Bölge sekmeleri -->
+        <TabStrip Grid.Row="2" Classes="buyuk" Margin="0,8,0,0"
+                  ItemsSource="{Binding Bolgeler}" SelectedItem="{Binding SeciliBolge}">
+            <TabStrip.ItemTemplate>
+                <DataTemplate x:DataType="vm:BolgeSekmesi">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <TextBlock Text="{Binding Ad}" VerticalAlignment="Center" />
+                        <TextBlock Text="{Binding Ozet}" Classes="ipucu" VerticalAlignment="Center" />
+                    </StackPanel>
+                </DataTemplate>
+            </TabStrip.ItemTemplate>
+        </TabStrip>
+
+        <!-- Masa kartları -->
+        <ScrollViewer Grid.Row="3" Margin="0,12,0,0">
+            <ItemsControl ItemsSource="{Binding SeciliBolge.Masalar, FallbackValue={x:Null}}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <WrapPanel />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:MasaKarti">
+                        <Button Classes="yalin" Width="196" Height="148" Margin="0,0,14,14"
+                                AutomationProperties.Name="{Binding MasaAdi}"
+                                Command="{Binding $parent[UserControl].((vm:SalonViewModel)DataContext).MasaSecCommand}"
+                                CommandParameter="{Binding}">
+                            <Border Classes="masa" Classes.bos="{Binding BosMu}" Classes.dolu="{Binding DoluMu}"
+                                    Classes.rezerve="{Binding RezerveMi}" Classes.hesap="{Binding HesapMi}">
+                                <Grid RowDefinitions="Auto,*,Auto,Auto">
+                                    <Grid ColumnDefinitions="Auto,*,Auto">
+                                        <TextBlock Text="{Binding MasaAdi}" FontSize="18" FontWeight="SemiBold" />
+                                        <Border Grid.Column="2" Classes="etiket" IsVisible="{Binding EtiketVar}">
+                                            <TextBlock Text="{Binding Etiket}" FontSize="12" FontWeight="SemiBold" />
+                                        </Border>
+                                    </Grid>
+                                    <TextBlock Grid.Row="1" Text="{Binding AnaMetin}" FontSize="22" FontWeight="SemiBold"
+                                               VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Grid.Row="2" Text="{Binding AltMetin}" FontSize="14"
+                                               TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Grid.Row="3" Text="{Binding KimMetni}" FontSize="13" Opacity="0.85"
+                                               TextTrimming="CharacterEllipsis" />
+                                </Grid>
+                            </Border>
+                        </Button>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+
+        <TextBlock Grid.Row="3" IsVisible="{Binding MasaYok}" Classes="ikincil" FontSize="16"
+                   Text="Henüz masa tanımlanmamış. Yönetici, Salon düzeni bölümünden bölge ve masa ekleyebilir."
+                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+
+        <StackPanel Grid.Row="4" Orientation="Horizontal" Spacing="8" Margin="0,10,0,0">
+            <Border Classes="masa renk bos" />
+            <TextBlock Text="Boş" Classes="ipucu" VerticalAlignment="Center" Margin="0,0,12,0" />
+            <Border Classes="masa renk dolu" />
+            <TextBlock Text="Dolu" Classes="ipucu" VerticalAlignment="Center" Margin="0,0,12,0" />
+            <Border Classes="masa renk rezerve" />
+            <TextBlock Text="Rezerve" Classes="ipucu" VerticalAlignment="Center" Margin="0,0,12,0" />
+            <Border Classes="masa renk hesap" />
+            <TextBlock Text="Hesap bekliyor" Classes="ipucu" VerticalAlignment="Center" />
+        </StackPanel>
+    </Grid>
+
+</UserControl>

@@ -6,6 +6,9 @@ namespace RestoranOtomasyonu.Desktop.ViewModels;
 /// </summary>
 public interface IGezgin
 {
+    /// <summary>O an gösterilen sayfa.</summary>
+    ViewModelBase? Icerik { get; }
+
     /// <summary>Hazır oluşturulmuş bir sayfayı gösterir (parametre alan sayfalar için).</summary>
     void Git(ViewModelBase sayfa);
 

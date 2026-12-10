@@ -1,0 +1,67 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:RestoranOtomasyonu.Desktop.ViewModels.Kartlar"
+             xmlns:sys="using:System"
+             x:Class="RestoranOtomasyonu.Desktop.Views.Kartlar.IndirimKartiView"
+             x:DataType="vm:IndirimKartiViewModel">
+
+    <Border Classes="kaplama-karti">
+        <StackPanel Spacing="12">
+            <StackPanel Spacing="4">
+                <TextBlock Text="{Binding Baslik}" Classes="kart-baslik" />
+                <TextBlock Text="{Binding AraToplamMetni}" Classes="ikincil" />
+            </StackPanel>
+
+            <StackPanel Orientation="Horizontal" Spacing="20">
+                <RadioButton Content="Yüzde" GroupName="IndirimTuru" IsChecked="{Binding YuzdeMi}" />
+                <RadioButton Content="Tutar" GroupName="IndirimTuru" IsChecked="{Binding TutarMi}" />
+            </StackPanel>
+
+            <ItemsControl ItemsSource="{Binding HizliYuzdeler}" IsVisible="{Binding YuzdeMi}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <WrapPanel />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="sys:Int32">
+                        <Button Classes="hazir-secenek" Content="{Binding StringFormat='%{0}'}" Click="HazirSecildi"
+                                Command="{Binding $parent[UserControl].((vm:IndirimKartiViewModel)DataContext).YuzdeSecCommand}"
+                                CommandParameter="{Binding}" />
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <StackPanel Spacing="4">
+                <Label Content="{Binding DegerEtiketi}" Target="{Binding #DegerKutusu}" />
+                <TextBox x:Name="DegerKutusu" Classes="dokunmatik" Text="{Binding Deger}" MaxLength="10" />
+                <TextBlock Text="{Binding SonucMetni}" Classes="ikincil" MinHeight="20" TextWrapping="Wrap" />
+            </StackPanel>
+
+            <StackPanel Spacing="4">
+                <Label Content="Neden" Target="{Binding #NedenKutusu}" />
+                <ItemsControl ItemsSource="{Binding HazirNedenler}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <WrapPanel />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="sys:String">
+                            <Button Classes="hazir-secenek" Content="{Binding}"
+                                    Command="{Binding $parent[UserControl].((vm:IndirimKartiViewModel)DataContext).NedenSecCommand}"
+                                    CommandParameter="{Binding}" />
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <TextBox x:Name="NedenKutusu" Classes="dokunmatik" Text="{Binding Neden}" MaxLength="{Binding NedenEnUzun}" />
+            </StackPanel>
+
+            <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+                <Button Content="Vazgeç" Classes="dokunmatik" IsCancel="True" Command="{Binding VazgecCommand}" />
+                <Button Content="Uygula" Classes="accent dokunmatik" IsDefault="True" Command="{Binding UygulaCommand}" />
+            </StackPanel>
+        </StackPanel>
+    </Border>
+
+</UserControl>

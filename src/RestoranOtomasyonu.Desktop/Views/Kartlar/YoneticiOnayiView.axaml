@@ -1,7 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:vm="using:RestoranOtomasyonu.Desktop.ViewModels"
-             x:Class="RestoranOtomasyonu.Desktop.Views.YoneticiOnayiView"
+             xmlns:vm="using:RestoranOtomasyonu.Desktop.ViewModels.Kartlar"
+             x:Class="RestoranOtomasyonu.Desktop.Views.Kartlar.YoneticiOnayiView"
              x:DataType="vm:YoneticiOnayiViewModel">
 
     <Border Classes="kart" Width="440" Padding="24" BoxShadow="0 8 32 0 #50000000">

@@ -14,6 +14,7 @@ public sealed class SayfaBaglami(
     Bildirimler bildirimler,
     IKaplama kaplama,
     OturumYonlendirici yonlendirici,
+    TimeProvider saat,
     ILoggerFactory gunlukler)
 {
     public IServiceScopeFactory Kapsamlar { get; } = kapsamlar;
@@ -25,6 +26,8 @@ public sealed class SayfaBaglami(
     public IKaplama Kaplama { get; } = kaplama;
 
     public OturumYonlendirici Yonlendirici { get; } = yonlendirici;
+
+    public TimeProvider Saat { get; } = saat;
 
     public ILoggerFactory Gunlukler { get; } = gunlukler;
 }

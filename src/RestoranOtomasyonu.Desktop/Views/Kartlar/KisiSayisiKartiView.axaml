@@ -1,0 +1,55 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:RestoranOtomasyonu.Desktop.ViewModels.Kartlar"
+             xmlns:sys="using:System"
+             x:Class="RestoranOtomasyonu.Desktop.Views.Kartlar.KisiSayisiKartiView"
+             x:DataType="vm:KisiSayisiKartiViewModel">
+
+    <UserControl.KeyBindings>
+        <KeyBinding Gesture="Up" Command="{Binding ArtirCommand}" />
+        <KeyBinding Gesture="Down" Command="{Binding AzaltCommand}" />
+    </UserControl.KeyBindings>
+
+    <Border Classes="kaplama-karti">
+        <StackPanel Spacing="14">
+            <TextBlock Text="{Binding Baslik}" Classes="kart-baslik" />
+            <Border Classes="kart bilgi" IsVisible="{Binding BilgiVar}">
+                <TextBlock Text="{Binding Bilgi}" TextWrapping="Wrap" />
+            </Border>
+
+            <StackPanel Orientation="Horizontal" Spacing="16" HorizontalAlignment="Center">
+                <Button Content="−" Classes="dokunmatik" FontSize="22" Focusable="False" AutomationProperties.Name="Azalt"
+                        Command="{Binding AzaltCommand}" />
+                <TextBlock Text="{Binding KisiSayisi}" FontSize="36" FontWeight="SemiBold" Width="64"
+                           TextAlignment="Center" VerticalAlignment="Center" />
+                <Button Content="+" Classes="dokunmatik" FontSize="22" Focusable="False" AutomationProperties.Name="Artır"
+                        Command="{Binding ArtirCommand}" />
+            </StackPanel>
+
+            <ItemsControl ItemsSource="{Binding HizliSecimler}" HorizontalAlignment="Center">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <UniformGrid Columns="4" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="sys:Int32">
+                        <Button Classes="hazir-secenek" MinWidth="80" Content="{Binding}" Margin="4"
+                                Command="{Binding $parent[UserControl].((vm:KisiSayisiKartiViewModel)DataContext).SecCommand}"
+                                CommandParameter="{Binding}" />
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <TextBlock Text="{Binding KapasiteMetni}" Classes="ipucu" HorizontalAlignment="Center"
+                       IsVisible="{Binding KapasiteAsildiMi}" />
+
+            <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+                <Button Content="Vazgeç" Classes="dokunmatik" IsCancel="True" Command="{Binding VazgecCommand}" />
+                <Button x:Name="OnayDugmesi" Content="{Binding OnayMetni}" Classes="accent dokunmatik" IsDefault="True"
+                        Command="{Binding OnaylaCommand}" />
+            </StackPanel>
+        </StackPanel>
+    </Border>
+
+</UserControl>

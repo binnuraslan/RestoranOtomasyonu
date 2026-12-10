@@ -1,11 +1,11 @@
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 
-namespace RestoranOtomasyonu.Desktop.Views;
+namespace RestoranOtomasyonu.Desktop.Views.Kartlar;
 
-public partial class YoneticiOnayiView : UserControl
+public partial class KisiSayisiKartiView : UserControl
 {
-    public YoneticiOnayiView()
+    public KisiSayisiKartiView()
     {
         InitializeComponent();
     }
@@ -13,6 +13,6 @@ public partial class YoneticiOnayiView : UserControl
     protected override void OnLoaded(RoutedEventArgs e)
     {
         base.OnLoaded(e);
-        KullaniciAdiKutusu.Focus();
+        OnayDugmesi.Focus();
     }
 }

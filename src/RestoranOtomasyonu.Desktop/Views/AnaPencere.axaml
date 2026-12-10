@@ -20,9 +20,10 @@
             <ContentControl Content="{Binding Kaplama}" HorizontalAlignment="Center" VerticalAlignment="Center" />
         </Border>
 
-        <!-- Sağ altta birkaç saniye görünüp kaybolan bildirimler -->
+        <!-- Sol altta birkaç saniye görünüp kaybolan bildirimler; sağ altta sipariş toplamını ve
+             "Mutfağa gönder" düğmesini örterdi -->
         <ItemsControl ItemsSource="{Binding Bildirimler.Liste}"
-                      HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="24"
+                      HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="10,24"
                       IsHitTestVisible="False">
             <ItemsControl.ItemsPanel>
                 <ItemsPanelTemplate>
