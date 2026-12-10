@@ -63,7 +63,8 @@ public sealed class IslemBaglami(
             throw new YetkisizIslemIstisnasi(personel, yetkilerdenBiri.First());
         }
 
-        oturum.EtkinlikKaydet();
+        // Kullanıcı etkinliği burada kaydedilmez: ekranların kendiliğinden yenilenmesi de servis çağırır ve
+        // oturumu sonsuza kadar açık tutardı. Etkinliği arayüz, gerçek fare ve klavye kullanımında bildirir.
         return personel;
     }
 

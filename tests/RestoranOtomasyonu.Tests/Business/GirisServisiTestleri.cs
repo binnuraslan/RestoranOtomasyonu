@@ -95,7 +95,7 @@ public class GirisServisiTestleri
         _ortam.Oturum.Kapandi += (_, n) => neden = n;
 
         _ortam.Saat.Advance(TimeSpan.FromMinutes(9));
-        await _ortam.SalonServisi.MasaDurumlariAsync(); // işlem yapmak süreyi baştan başlatır
+        _ortam.Oturum.EtkinlikKaydet(); // fare ya da klavye kullanmak süreyi baştan başlatır
         _ortam.Saat.Advance(TimeSpan.FromMinutes(9));
         Assert.False(await _ortam.GirisServisi.ZamanAsiminiDenetleAsync());
 
@@ -105,6 +105,24 @@ public class GirisServisiTestleri
         Assert.False(_ortam.Oturum.AcikMi);
         Assert.Equal(OturumKapanmaNedeni.ZamanAsimi, neden);
         Assert.Single(_ortam.Gunluk(IslemTuru.OturumZamanAsimi));
+    }
+
+    /// <summary>Salon ve kasa ekranları 5 saniyede bir kendiliğinden yenilenir; bu, oturumu açık tutmamalıdır.</summary>
+    [Fact]
+    public async Task EkraninKendiligindenYenilenmesi_ZamanAsiminiErtelememeli()
+    {
+        await _ortam.GirisServisi.GirisYapAsync("ayse", IsOrtami.Parola);
+
+        for (var dakika = 1; dakika < 10; dakika++)
+        {
+            _ortam.Saat.Advance(TimeSpan.FromMinutes(1));
+            await _ortam.SalonServisi.MasaDurumlariAsync();
+        }
+
+        _ortam.Saat.Advance(TimeSpan.FromMinutes(1));
+
+        await Assert.ThrowsAsync<OturumGerekliIstisnasi>(() => _ortam.SalonServisi.MasaDurumlariAsync());
+        Assert.False(_ortam.Oturum.AcikMi);
     }
 
     [Fact]
