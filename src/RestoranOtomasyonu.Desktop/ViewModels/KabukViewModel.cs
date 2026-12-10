@@ -57,8 +57,8 @@ public sealed partial class KabukViewModel : SayfaViewModel, IKabuk, ISayfaYasam
     public static IReadOnlyList<MenuOgesi> TumBolumler { get; } =
     [
         new("Salon", Yetki.SiparisYonetimi, (servisler, kabuk) => ActivatorUtilities.CreateInstance<SalonViewModel>(servisler, kabuk)),
-        Yapimda("Mutfak", Yetki.MutfakIslemleri, "Mutfağa gelen siparişlerin fişleri"),
-        Yapimda("Kasa", Yetki.OdemeAlma, "Açık hesaplar ve ödeme alma"),
+        new("Mutfak", Yetki.MutfakIslemleri, (servisler, _) => ActivatorUtilities.CreateInstance<MutfakViewModel>(servisler)),
+        new("Kasa", Yetki.OdemeAlma, (servisler, _) => ActivatorUtilities.CreateInstance<KasaViewModel>(servisler)),
         Yapimda("Rezervasyonlar", Yetki.RezervasyonYonetimi, "Günlük rezervasyon listesi ve müşteriler"),
         Yapimda("Menü", Yetki.MenuYonetimi, "Kategori, ürün, fiyat, alerjen ve reçeteler"),
         Yapimda("Stok", Yetki.StokYonetimi, "Malzemeler, stok girişi, fire, sayım ve tedarikçiler"),

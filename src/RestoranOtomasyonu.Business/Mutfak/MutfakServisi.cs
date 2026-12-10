@@ -92,6 +92,18 @@ public sealed class MutfakServisi(IDepo<Siparis> siparisler, IslemBaglami baglam
         return MutfakKalemi.Olustur(siparis, kalem, baglam.Simdi);
     }
 
+    /// <summary>Yanlışlıkla ilerletilen kalemi bir önceki aşamaya döndürür (garson henüz servis etmediyse).</summary>
+    /// <param name="beklenenDurum">Aşçının kalemi getirdiği durum; kalem bu arada değiştiyse işlem reddedilir.</param>
+    /// <exception cref="GecersizIslemIstisnasi">Kalem artık geri alınamayacak bir durumdaysa.</exception>
+    public async Task<MutfakKalemi> GeriAlAsync(int kalemId, KalemDurumu beklenenDurum, CancellationToken iptal = default)
+    {
+        await baglam.PersonelAsync(Yetki.MutfakIslemleri, iptal);
+        var (siparis, kalem) = await KalemBulAsync(kalemId, iptal);
+        kalem.MutfakAdiminiGeriAl(beklenenDurum);
+        await baglam.KaydetAsync(iptal);
+        return MutfakKalemi.Olustur(siparis, kalem, baglam.Simdi);
+    }
+
     private IEnumerable<MutfakKalemi> Kalemler(IEnumerable<Siparis> liste, Func<SiparisKalemi, bool> kosul)
     {
         var simdi = baglam.Simdi;

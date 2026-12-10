@@ -18,6 +18,12 @@ internal static class Sureler
         };
     }
 
+    /// <summary>"şimdi", "45 dk önce" ya da "1 sa 20 dk önce".</summary>
+    public static string Once(TimeSpan sure)
+    {
+        return sure.TotalMinutes < 1 ? Yaz(sure) : $"{Yaz(sure)} önce";
+    }
+
     /// <summary>UTC zamanın Türkiye saatiyle yazılışı: "19:30".</summary>
     public static string Saat(DateTime utc)
     {

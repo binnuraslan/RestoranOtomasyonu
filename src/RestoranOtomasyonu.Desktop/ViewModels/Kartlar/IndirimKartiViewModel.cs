@@ -97,16 +97,14 @@ public sealed partial class IndirimKartiViewModel(string masaAdi, Para araToplam
     /// <summary>Yazılan değeri indirime çevirir; sınırlar (ör. en fazla %100) domain'deki kurallarla denetlenir.</summary>
     private (Indirim? Indirim, string? Hata) IndirimiOku()
     {
-        // Ondalık ayırıcı olarak nokta da kabul edilir. Binlik ayırıcıya izin verilmez: Türkçede "12.5" yanlışlıkla
-        // 125 olarak okunabilirdi.
-        if (!decimal.TryParse(Deger.Trim().Replace('.', ','), NumberStyles.AllowDecimalPoint, Turkce, out var deger))
+        if (!Para.TryParse(Deger, out var deger))
         {
             return (null, "Geçerli bir sayı yazın.");
         }
 
         try
         {
-            return (Indirim.Olustur(YuzdeMi ? IndirimTuru.Yuzde : IndirimTuru.Tutar, deger), null);
+            return (Indirim.Olustur(YuzdeMi ? IndirimTuru.Yuzde : IndirimTuru.Tutar, deger.Tutar), null);
         }
         catch (IsKuraliIstisnasi hata)
         {

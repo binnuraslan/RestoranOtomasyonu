@@ -1,0 +1,48 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:RestoranOtomasyonu.Desktop.ViewModels.Kartlar"
+             x:Class="RestoranOtomasyonu.Desktop.Views.Kartlar.ServisKartiView"
+             x:DataType="vm:ServisKartiViewModel">
+
+    <Border Classes="kaplama-karti" Width="560">
+        <Grid RowDefinitions="Auto,Auto,*,Auto">
+            <StackPanel Spacing="4" Margin="0,0,0,14">
+                <TextBlock Text="Servis bekleyenler" Classes="kart-baslik" />
+                <TextBlock Text="Masaya götürdüğünüz ürünü işaretleyin. En uzun süredir bekleyen en üstte." Classes="ikincil" TextWrapping="Wrap" />
+            </StackPanel>
+            <Border Grid.Row="1" Classes="kart hata" Margin="0,0,0,12" IsVisible="{Binding HataVar}">
+                <TextBlock Text="{Binding HataMesaji}" TextWrapping="Wrap" />
+            </Border>
+            <ScrollViewer Grid.Row="2">
+                <ItemsControl ItemsSource="{Binding Satirlar}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <StackPanel Spacing="8" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:ServisSatiri">
+                            <Border Classes="kart" Padding="14,10">
+                                <Grid ColumnDefinitions="88,*,Auto">
+                                    <TextBlock Text="{Binding Masa}" FontSize="17" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding Urun}" FontSize="16" TextWrapping="Wrap" />
+                                        <TextBlock Text="{Binding Not}" IsVisible="{Binding NotVar}" TextWrapping="Wrap"
+                                                   Foreground="{DynamicResource BordoYazi}" />
+                                        <TextBlock Text="{Binding AltMetin}" Classes="ipucu" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                    <Button Grid.Column="2" Content="Servis edildi" Classes="accent orta" Margin="12,0,0,0"
+                                            Command="{Binding $parent[UserControl].((vm:ServisKartiViewModel)DataContext).ServisEdildiCommand}"
+                                            CommandParameter="{Binding}" />
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+            <Button Grid.Row="3" Content="Kapat" Classes="dokunmatik" IsCancel="True" HorizontalAlignment="Right"
+                    Margin="0,14,0,0" Command="{Binding VazgecCommand}" />
+        </Grid>
+    </Border>
+
+</UserControl>

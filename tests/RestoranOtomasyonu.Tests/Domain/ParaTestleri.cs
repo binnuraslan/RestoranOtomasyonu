@@ -82,6 +82,35 @@ public class ParaTestleri
         Assert.Equal(new Para(5m), Para.EnKucugu(new Para(5m), new Para(6m)));
     }
 
+    [Theory]
+    [InlineData("1250", 1250)]
+    [InlineData(" 1.250 ", 1250)]
+    [InlineData("1.250,50", 1250.50)]
+    [InlineData("1250,5", 1250.5)]
+    [InlineData("12.50", 12.50)]
+    [InlineData("1.234.567,89", 1234567.89)]
+    [InlineData("0", 0)]
+    [InlineData("0,05", 0.05)]
+    public void TryParse_YazilanTutariOkumali(string metin, decimal beklenen)
+    {
+        Assert.True(Para.TryParse(metin, out var para));
+        Assert.Equal(beklenen, para.Tutar);
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("-5")]
+    [InlineData("on lira")]
+    [InlineData("12,345")]
+    [InlineData("1.25.0")]
+    [InlineData("12,5,0")]
+    [InlineData("1e3")]
+    public void TryParse_GecersizMetniReddetmeli(string? metin)
+    {
+        Assert.False(Para.TryParse(metin, out _));
+    }
+
     [Fact]
     public void ToString_TurkLirasiBiciminde()
     {

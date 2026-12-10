@@ -7,7 +7,7 @@
         Icon="/Assets/avalonia-logo.ico"
         Title="{Binding Baslik}"
         Width="1280" Height="800"
-        MinWidth="960" MinHeight="640"
+        MinWidth="1100" MinHeight="680"
         WindowStartupLocation="CenterScreen">
 
     <Grid>

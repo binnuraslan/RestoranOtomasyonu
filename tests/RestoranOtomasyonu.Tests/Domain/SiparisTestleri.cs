@@ -169,6 +169,48 @@ public class SiparisTestleri
     }
 
     [Fact]
+    public void MutfakAdiminiGeriAl_BirOncekiAsamayaDonmeli()
+    {
+        var kalem = GonderilmisSiparis().Kalemler.Single();
+        kalem.HazirlamayaBasla(Simdi.AddMinutes(1));
+        kalem.HazirOlarakIsaretle(Simdi.AddMinutes(2));
+
+        kalem.MutfakAdiminiGeriAl(KalemDurumu.Hazir);
+        Assert.Equal(KalemDurumu.Hazirlaniyor, kalem.Durum);
+        Assert.Null(kalem.HazirOlmaZamani);
+
+        kalem.MutfakAdiminiGeriAl(KalemDurumu.Hazirlaniyor);
+        Assert.Equal(KalemDurumu.MutfakSirasinda, kalem.Durum);
+        Assert.Null(kalem.HazirlanmaBaslangici);
+        Assert.NotNull(kalem.GonderilmeZamani);
+        Assert.Throws<GecersizIslemIstisnasi>(() => kalem.MutfakAdiminiGeriAl(KalemDurumu.MutfakSirasinda));
+    }
+
+    [Fact]
+    public void MutfakAdiminiGeriAl_ServisEdilmisKalemdeReddedilmeli()
+    {
+        var kalem = GonderilmisSiparis().Kalemler.Single();
+        kalem.HazirlamayaBasla(Simdi);
+        kalem.HazirOlarakIsaretle(Simdi);
+        kalem.ServisEdildiOlarakIsaretle(Simdi);
+
+        var hata = Assert.Throws<GecersizIslemIstisnasi>(() => kalem.MutfakAdiminiGeriAl(KalemDurumu.Hazir));
+
+        Assert.Contains("bu arada", hata.Message);
+        Assert.Equal(KalemDurumu.ServisEdildi, kalem.Durum);
+    }
+
+    [Fact]
+    public void HazirKalem_HazirlamayaBaslanarakGeriGoturulememeli()
+    {
+        var kalem = GonderilmisSiparis().Kalemler.Single();
+        kalem.HazirlamayaBasla(Simdi);
+        kalem.HazirOlarakIsaretle(Simdi);
+
+        Assert.Throws<GecersizIslemIstisnasi>(() => kalem.HazirlamayaBasla(Simdi));
+    }
+
+    [Fact]
     public void GecikmisMi_HazirlamaSuresiAsilincaDogruOlmali()
     {
         var (siparis, _, _) = ReceteliSiparis(kiymaStogu: 1000);

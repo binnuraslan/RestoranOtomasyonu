@@ -101,6 +101,39 @@ public class SiparisKalemi : Varlik
         HazirOlmaZamani = Kontrol.Utc(zaman, "Zaman");
     }
 
+    /// <summary>
+    /// Aşçının yanlışlıkla yaptığı son ilerletmeyi geri alır: hazır → hazırlanıyor, hazırlanıyor → mutfak sırasında.
+    /// </summary>
+    /// <param name="beklenenDurum">
+    /// Ekranda görünen durum. Kalem bu arada ilerlediyse (ör. garson servis ettiyse) geri alma reddedilir.
+    /// </param>
+    /// <remarks>
+    /// Geri dönüşler bilerek <see cref="IzinVerilenGecisler"/> tablosuna eklenmedi; yoksa normal ilerletme
+    /// metotlarıyla da (ör. hazır bir kaleme yeniden "hazırlamaya başla") geri gidilebilirdi.
+    /// </remarks>
+    /// <exception cref="GecersizIslemIstisnasi">Kalem beklenen durumda değilse ya da geri alınabilecek bir aşamada değilse.</exception>
+    public void MutfakAdiminiGeriAl(KalemDurumu beklenenDurum)
+    {
+        if (Durum != beklenenDurum)
+        {
+            throw new GecersizIslemIstisnasi($"{this} geri alınamaz; bu arada \"{Durum.GorunenAd()}\" durumuna geçti.");
+        }
+
+        switch (Durum)
+        {
+            case KalemDurumu.Hazir:
+                Durum = KalemDurumu.Hazirlaniyor;
+                HazirOlmaZamani = null;
+                break;
+            case KalemDurumu.Hazirlaniyor:
+                Durum = KalemDurumu.MutfakSirasinda;
+                HazirlanmaBaslangici = null;
+                break;
+            default:
+                throw new GecersizIslemIstisnasi($"{this} kalemi \"{Durum.GorunenAd()}\" durumundan geri alınamaz.");
+        }
+    }
+
     public void ServisEdildiOlarakIsaretle(DateTime zaman)
     {
         DurumDegistir(KalemDurumu.ServisEdildi);

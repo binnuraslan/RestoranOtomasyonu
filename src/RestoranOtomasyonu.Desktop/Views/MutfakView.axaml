@@ -1,0 +1,131 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:RestoranOtomasyonu.Desktop.ViewModels"
+             x:Class="RestoranOtomasyonu.Desktop.Views.MutfakView"
+             x:DataType="vm:MutfakViewModel">
+
+    <UserControl.Styles>
+        <!-- Masa fişi; ürünlerinden biri geciktiyse kalın bordo kenarlı -->
+        <Style Selector="Border.fis">
+            <Setter Property="Width" Value="236" />
+            <Setter Property="Margin" Value="0,0,12,12" />
+            <Setter Property="Padding" Value="12" />
+            <Setter Property="CornerRadius" Value="10" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="VerticalAlignment" Value="Top" />
+            <Setter Property="Background" Value="{DynamicResource KartArkaPlani}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource KartKenari}" />
+        </Style>
+        <Style Selector="Border.fis.gecikti">
+            <Setter Property="BorderThickness" Value="4" />
+            <Setter Property="Padding" Value="9" />
+            <Setter Property="BorderBrush" Value="{DynamicResource BordoYazi}" />
+        </Style>
+        <Style Selector="Border.fis-kalemi">
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="Padding" Value="12,10" />
+            <Setter Property="MinHeight" Value="48" />
+            <Setter Property="Background" Value="{DynamicResource MasaBosArkaPlani}" />
+            <Setter Property="TextElement.Foreground" Value="{DynamicResource MasaBosYazi}" />
+        </Style>
+        <Style Selector="TextBlock.gecikti">
+            <Setter Property="Foreground" Value="{DynamicResource BordoYazi}" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+    </UserControl.Styles>
+
+    <UserControl.Resources>
+        <DataTemplate x:Key="FisSablonu" x:DataType="vm:MutfakFisKarti">
+            <Border Classes="fis" Classes.gecikti="{Binding GecikmisMi}">
+                <StackPanel Spacing="8">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Text="{Binding MasaAdi}" FontSize="20" FontWeight="SemiBold" />
+                        <TextBlock Grid.Column="1" Text="{Binding SureMetni}" FontSize="16" VerticalAlignment="Center"
+                                   Classes.gecikti="{Binding GecikmisMi}" />
+                    </Grid>
+                    <TextBlock Text="{Binding GarsonMetni}" Classes="ipucu" TextTrimming="CharacterEllipsis" />
+                    <ItemsControl ItemsSource="{Binding Kalemler}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Spacing="6" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:MutfakFisKalemi">
+                                <Button Classes="yalin" HorizontalAlignment="Stretch"
+                                        AutomationProperties.Name="{Binding UrunAdi}"
+                                        Command="{Binding $parent[UserControl].((vm:MutfakViewModel)DataContext).IlerletCommand}"
+                                        CommandParameter="{Binding}">
+                                    <Border Classes="fis-kalemi">
+                                        <StackPanel Spacing="2">
+                                            <Grid ColumnDefinitions="Auto,*">
+                                                <TextBlock Text="{Binding AdetMetni}" FontSize="17" FontWeight="SemiBold" Margin="0,0,8,0" />
+                                                <TextBlock Grid.Column="1" Text="{Binding UrunAdi}" FontSize="17" TextWrapping="Wrap" />
+                                            </Grid>
+                                            <TextBlock Text="{Binding Not}" IsVisible="{Binding NotVar}" Classes="gecikti"
+                                                       FontSize="15" TextWrapping="Wrap" />
+                                            <TextBlock Text="Gecikti" IsVisible="{Binding GecikmisMi}" Classes="gecikti" FontSize="13" />
+                                        </StackPanel>
+                                    </Border>
+                                </Button>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <Grid RowDefinitions="Auto,Auto,*" Margin="20,16">
+        <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+            <StackPanel Orientation="Horizontal" Spacing="14">
+                <TextBlock Text="Mutfak" Classes="sayfa-baslik" VerticalAlignment="Center" />
+                <TextBlock Text="İlerletmek için ürüne dokunun." Classes="ikincil" VerticalAlignment="Center" />
+            </StackPanel>
+            <TextBlock Grid.Column="1" Text="Bilgiler güncellenemedi" Foreground="{StaticResource HataRengi}"
+                       ToolTip.Tip="{Binding YenilemeHatasi}" IsVisible="{Binding YenilemeHatasiVar}"
+                       HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,12,0" />
+            <Button Grid.Column="2" Content="{Binding SonDokunus.Metin, FallbackValue=''}" Classes="orta" Margin="0,0,8,0"
+                    IsVisible="{Binding GeriAlinabilirMi}" Command="{Binding GeriAlCommand}" />
+            <Button Grid.Column="3" Content="Yenile" Classes="orta" Command="{Binding YenileCommand}" />
+        </Grid>
+
+        <Border Grid.Row="1" Classes="kart hata" Margin="0,12,0,0" IsVisible="{Binding HataVar}">
+            <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Text="{Binding HataMesaji}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                <Button Grid.Column="1" Content="Kapat" Command="{Binding HatayiKapatCommand}" Margin="12,0,0,0" />
+            </Grid>
+        </Border>
+
+        <Grid Grid.Row="2" ColumnDefinitions="*,1,*" Margin="0,16,0,0">
+            <Grid Grid.Column="0" RowDefinitions="Auto,*" DataContext="{Binding Bekleyen}">
+                <TextBlock Text="{Binding Baslik}" Classes="kart-baslik" Margin="0,0,0,10" />
+                <TextBlock Grid.Row="1" Text="{Binding BosMetni}" Classes="ikincil" IsVisible="{Binding BosMu}" />
+                <ScrollViewer Grid.Row="1">
+                    <ItemsControl ItemsSource="{Binding Fisler}" ItemTemplate="{StaticResource FisSablonu}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <WrapPanel />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                    </ItemsControl>
+                </ScrollViewer>
+            </Grid>
+            <Border Grid.Column="1" Background="{DynamicResource KartKenari}" />
+            <Grid Grid.Column="2" Margin="16,0,0,0" RowDefinitions="Auto,*" DataContext="{Binding Hazirlanan}">
+                <TextBlock Text="{Binding Baslik}" Classes="kart-baslik" Margin="0,0,0,10" />
+                <TextBlock Grid.Row="1" Text="{Binding BosMetni}" Classes="ikincil" IsVisible="{Binding BosMu}" />
+                <ScrollViewer Grid.Row="1">
+                    <ItemsControl ItemsSource="{Binding Fisler}" ItemTemplate="{StaticResource FisSablonu}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <WrapPanel />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                    </ItemsControl>
+                </ScrollViewer>
+            </Grid>
+        </Grid>
+    </Grid>
+
+</UserControl>

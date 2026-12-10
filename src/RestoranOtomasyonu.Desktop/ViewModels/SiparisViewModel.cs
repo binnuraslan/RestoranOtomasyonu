@@ -1,7 +1,6 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using RestoranOtomasyonu.Business.Guvenlik;
 using RestoranOtomasyonu.Business.Menu;
 using RestoranOtomasyonu.Business.Salon;
 using RestoranOtomasyonu.Business.Siparisler;
@@ -49,7 +48,7 @@ public sealed class KalemSatiri(SiparisKalemiModeli kalem) : GuncellenenOge<Sipa
 /// dokununca hemen 1 adet eklenir; adet ve not adisyondaki satırdan değiştirilir.
 /// </summary>
 public sealed partial class SiparisViewModel(SayfaBaglami baglam, int siparisId, Action geriDon)
-    : YenilenenSayfaViewModel(baglam), IAyrilmaDenetimi
+    : HesapSayfasiViewModel(baglam), IAyrilmaDenetimi
 {
     /// <summary>Not kartındaki hazır seçenekler.</summary>
     private static readonly IReadOnlyList<string> HazirNotlar =
@@ -57,12 +56,6 @@ public sealed partial class SiparisViewModel(SayfaBaglami baglam, int siparisId,
 
     private static readonly IReadOnlyList<string> HazirIptalNedenleri =
         ["Müşteri vazgeçti", "Yanlış sipariş girildi", "Mutfak hatası", "Ürün kalmadı"];
-
-    /// <summary>
-    /// Siparişi değiştiren işlemler ve yenilemeler tek sırada yürür. Ürünlere art arda hızlı dokunulduğunda
-    /// hepsi sırayla eklenir; o sırada gelen bir yenileme de ekrana eski veriyi yazamaz.
-    /// </summary>
-    private readonly SemaphoreSlim _sira = new(1, 1);
 
     private bool _menuYuklendi;
 
@@ -138,28 +131,15 @@ public sealed partial class SiparisViewModel(SayfaBaglami baglam, int siparisId,
             menuHatasi = await MenuyuGetirAsync();
         }
 
-        // Kullanıcının bir işlemi sürüyorsa bu tur atlanır; işlem bitince ekran zaten güncellenir.
-        if (!await _sira.WaitAsync(0))
+        SiparisDetayi? yeni = null;
+        var (basarili, hata) = await DeneAsync<SiparisServisi>(async servis => yeni = await servis.GetirAsync(siparisId));
+        if (!basarili)
         {
-            return menuHatasi;
+            return hata;
         }
 
-        try
-        {
-            SiparisDetayi? yeni = null;
-            var (basarili, hata) = await DeneAsync<SiparisServisi>(async servis => yeni = await servis.GetirAsync(siparisId));
-            if (!basarili)
-            {
-                return hata;
-            }
-
-            Goster(yeni!);
-            return menuHatasi;
-        }
-        finally
-        {
-            _sira.Release();
-        }
+        Goster(yeni!);
+        return menuHatasi;
     }
 
     private async Task<string?> MenuyuGetirAsync()
@@ -178,7 +158,7 @@ public sealed partial class SiparisViewModel(SayfaBaglami baglam, int siparisId,
         return null;
     }
 
-    private void Goster(SiparisDetayi detay)
+    protected override void Goster(SiparisDetayi detay)
     {
         if (!detay.AcikMi)
         {
@@ -307,22 +287,9 @@ public sealed partial class SiparisViewModel(SayfaBaglami baglam, int siparisId,
     }
 
     [RelayCommand]
-    private async Task IndirimUygulaAsync()
+    private Task IndirimUygulaAsync()
     {
-        if (Detay is null)
-        {
-            return;
-        }
-
-        var sonuc = await Baglam.Kaplama.SorAsync(new IndirimKartiViewModel(Detay.MasaAdi, Detay.AraToplam));
-        if (sonuc is not null)
-        {
-            await OnayliIslemAsync(
-                Yetki.IptalVeIndirim,
-                $"{Detay.MasaAdi} · {Indirim.Olustur(sonuc.Tur, sonuc.Deger).Aciklama}",
-                (servis, onay) => servis.IndirimUygulaAsync(siparisId, sonuc.Tur, sonuc.Deger, sonuc.Neden, onay),
-                "İndirim uygulandı.");
-        }
+        return Detay is null ? Task.CompletedTask : IndirimSorVeUygulaAsync(Detay);
     }
 
     private bool IndirimVarMi()
@@ -333,11 +300,7 @@ public sealed partial class SiparisViewModel(SayfaBaglami baglam, int siparisId,
     [RelayCommand(CanExecute = nameof(IndirimVarMi))]
     private Task IndirimiKaldirAsync()
     {
-        return OnayliIslemAsync(
-            Yetki.IptalVeIndirim,
-            $"{Detay!.MasaAdi} · {IndirimMetni} kaldırılıyor",
-            (servis, onay) => servis.IndirimiKaldirAsync(siparisId, onay),
-            "İndirim kaldırıldı.");
+        return IndirimiKaldirAsync(Detay!);
     }
 
     [RelayCommand]
@@ -473,8 +436,7 @@ public sealed partial class SiparisViewModel(SayfaBaglami baglam, int siparisId,
     public async Task<bool> AyrilabilirMiAsync()
     {
         // Sürmekte olan ürün ekleme işlemi varsa bitmesi beklenir; yoksa son dokunulan ürün sayılmazdı.
-        await _sira.WaitAsync();
-        _sira.Release();
+        await SiradaAsync(() => Task.FromResult(true));
 
         if (GonderilmemisAdet == 0)
         {
@@ -501,44 +463,5 @@ public sealed partial class SiparisViewModel(SayfaBaglami baglam, int siparisId,
         var sonuc = await Baglam.Kaplama.SorAsync(new MetinKartiViewModel(
             baslik, aciklama, onayMetni, SiparisKalemi.IptalNedeniEnUzun, HazirIptalNedenleri, cokluSecim: false, zorunlu: true));
         return sonuc?.Metin;
-    }
-
-    private Task<bool> IslemAsync(Func<SiparisServisi, Task<SiparisDetayi>> islem, string? basariMesaji = null)
-    {
-        return SiradaAsync(guncelle => YurutAsync<SiparisServisi>(async servis => guncelle(await islem(servis)), basariMesaji));
-    }
-
-    private Task<bool> OnayliIslemAsync(
-        Yetki gerekenYetki,
-        string islemAdi,
-        Func<SiparisServisi, YoneticiOnayi?, Task<SiparisDetayi>> islem,
-        string? basariMesaji = null)
-    {
-        return SiradaAsync(guncelle => OnayliYurutAsync<SiparisServisi>(
-            gerekenYetki,
-            islemAdi,
-            async (servis, onay) => guncelle(await islem(servis, onay)),
-            basariMesaji));
-    }
-
-    /// <summary>İşlemi sıraya alır; başarılı olursa dönen siparişi ekranda gösterir.</summary>
-    private async Task<bool> SiradaAsync(Func<Action<SiparisDetayi>, Task<bool>> islem)
-    {
-        await _sira.WaitAsync();
-        try
-        {
-            SiparisDetayi? yeni = null;
-            if (!await islem(detay => yeni = detay))
-            {
-                return false;
-            }
-
-            Goster(yeni!);
-            return true;
-        }
-        finally
-        {
-            _sira.Release();
-        }
     }
 }

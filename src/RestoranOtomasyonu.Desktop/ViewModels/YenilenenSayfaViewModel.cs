@@ -12,13 +12,17 @@ namespace RestoranOtomasyonu.Desktop.ViewModels;
 /// <remarks>
 /// Yenileme sessizdir: kullanıcının okuduğu hata kartını silmez, başarısız olursa yalnızca "Yenile" düğmesinin
 /// yanında kısa bir uyarı gösterir. Oturumun zaman aşımı sayacını da etkilemez.
+/// <para>
+/// Yenilemeler ve <see cref="SiradaAsync{T}"/> ile yapılan işlemler tek sırada yürür: art arda hızlı dokunuşlar
+/// kaybolmaz, bir işlem sürerken gelen yenileme de ekrana eski veriyi yazamaz.
+/// </para>
 /// </remarks>
 public abstract partial class YenilenenSayfaViewModel(SayfaBaglami baglam) : SayfaViewModel(baglam), ISayfaYasamDongusu
 {
     public static readonly TimeSpan YenilemeAraligi = TimeSpan.FromSeconds(5);
 
+    private readonly SemaphoreSlim _sira = new(1, 1);
     private DispatcherTimer? _zamanlayici;
-    private bool _yenileniyor;
 
     /// <summary>Son yenileme başarısız olduysa nedeni; ekrandaki bilgiler güncel olmayabilir.</summary>
     [ObservableProperty]
@@ -54,20 +58,33 @@ public abstract partial class YenilenenSayfaViewModel(SayfaBaglami baglam) : Say
     [RelayCommand]
     private async Task YenileAsync()
     {
-        // Önceki yenileme sürüyorsa (ör. veritabanı yavaşsa) üst üste binmesin.
-        if (_yenileniyor)
+        // Önceki yenileme ya da kullanıcının bir işlemi sürüyorsa bu tur atlanır.
+        if (!await _sira.WaitAsync(0))
         {
             return;
         }
 
-        _yenileniyor = true;
         try
         {
             YenilemeHatasi = await VerileriGetirAsync();
         }
         finally
         {
-            _yenileniyor = false;
+            _sira.Release();
+        }
+    }
+
+    /// <summary>Kullanıcının başlattığı bir işlemi sıraya alır; öncekiler bitince çalıştırır.</summary>
+    protected async Task<T> SiradaAsync<T>(Func<Task<T>> islem)
+    {
+        await _sira.WaitAsync();
+        try
+        {
+            return await islem();
+        }
+        finally
+        {
+            _sira.Release();
         }
     }
 }

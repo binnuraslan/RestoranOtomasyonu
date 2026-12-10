@@ -72,6 +72,38 @@ public class MutfakVeOdemeTestleri
     }
 
     [Fact]
+    public async Task GeriAl_HazirKalemiMutfagaDondurmeli_ServisBekleyenlerdenKaldirmali()
+    {
+        var siparis = await GonderAsync((_ortam.Adana, 1));
+        var kalemId = siparis.Kalemler[0].Id;
+        _ortam.OturumAc(_ortam.Asci);
+        await _ortam.MutfakServisi.HazirlamayaBaslaAsync(kalemId);
+        await _ortam.MutfakServisi.HazirOlarakIsaretleAsync(kalemId);
+
+        var kalem = await _ortam.MutfakServisi.GeriAlAsync(kalemId, KalemDurumu.Hazir);
+
+        Assert.Equal(KalemDurumu.Hazirlaniyor, kalem.Durum);
+        Assert.Empty(await _ortam.MutfakServisi.ServisBekleyenleriListeleAsync());
+        Assert.Single(await _ortam.MutfakServisi.MutfaktakileriListeleAsync());
+    }
+
+    [Fact]
+    public async Task GeriAl_GarsonServisEttiyseReddedilmeli_VeMutfakYetkisiGerektirmeli()
+    {
+        var siparis = await GonderAsync((_ortam.Adana, 1));
+        var kalemId = siparis.Kalemler[0].Id;
+        _ortam.OturumAc(_ortam.Asci);
+        await _ortam.MutfakServisi.HazirlamayaBaslaAsync(kalemId);
+        await _ortam.MutfakServisi.HazirOlarakIsaretleAsync(kalemId);
+        _ortam.OturumAc(_ortam.Garson);
+        await _ortam.SiparisServisi.ServisEdildiAsync(siparis.Id, kalemId);
+
+        await Assert.ThrowsAsync<YetkisizIslemIstisnasi>(() => _ortam.MutfakServisi.GeriAlAsync(kalemId, KalemDurumu.Hazir));
+        _ortam.OturumAc(_ortam.Asci);
+        await Assert.ThrowsAsync<GecersizIslemIstisnasi>(() => _ortam.MutfakServisi.GeriAlAsync(kalemId, KalemDurumu.Hazir));
+    }
+
+    [Fact]
     public async Task GarsonMutfakIslemiYapamamali()
     {
         var siparis = await GonderAsync((_ortam.Ayran, 1));
