@@ -1,0 +1,61 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:RestoranOtomasyonu.Desktop.ViewModels.Kartlar"
+             x:Class="RestoranOtomasyonu.Desktop.Views.Kartlar.FisKartiView"
+             x:DataType="vm:FisKartiViewModel">
+
+    <Border Classes="kaplama-karti" Width="380">
+        <Grid RowDefinitions="*,Auto">
+            <ScrollViewer>
+                <StackPanel Spacing="4">
+                        <TextBlock Text="{Binding RestoranAdi}" Classes="kart-baslik" HorizontalAlignment="Center"
+                                   Foreground="{DynamicResource BordoYazi}" />
+                        <TextBlock Text="{Binding MasaMetni}" HorizontalAlignment="Center" />
+                        <TextBlock Text="{Binding BilgiMetni}" Classes="ipucu" HorizontalAlignment="Center" TextWrapping="Wrap" />
+                        <TextBlock Text="{Binding ZamanMetni}" Classes="ipucu" HorizontalAlignment="Center" />
+                        <Border Height="1" Background="{DynamicResource KartKenari}" Margin="0,4" />
+                        <ItemsControl ItemsSource="{Binding Urunler}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:FisSatiri">
+                                    <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" Margin="0,2">
+                                        <TextBlock Text="{Binding Metin}" TextWrapping="Wrap" />
+                                        <TextBlock Grid.Column="1" Text="{Binding Tutar}" Margin="12,0,0,0" />
+                                        <TextBlock Grid.Row="1" Text="{Binding Ayrinti}" Classes="ipucu" IsVisible="{Binding AyrintiVar}" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <Border Height="1" Background="{DynamicResource KartKenari}" Margin="0,4" />
+                        <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding IndirimVar}">
+                            <TextBlock Text="Ara toplam" />
+                            <TextBlock Grid.Column="1" Text="{Binding AraToplam}" />
+                        </Grid>
+                        <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding IndirimVar}">
+                            <TextBlock Text="{Binding IndirimMetni}" />
+                            <TextBlock Grid.Column="1" Text="{Binding IndirimTutari}" />
+                        </Grid>
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Text="TOPLAM" FontSize="18" FontWeight="SemiBold" />
+                            <TextBlock Grid.Column="1" Text="{Binding Toplam}" FontSize="18" FontWeight="SemiBold" />
+                        </Grid>
+                        <ItemsControl ItemsSource="{Binding Odemeler}" IsVisible="{Binding OdemeVar}" Margin="0,4,0,0">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="x:String">
+                                    <TextBlock Text="{Binding}" Classes="ikincil" TextWrapping="Wrap" />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding KalanVar}">
+                            <TextBlock Text="Kalan" FontWeight="SemiBold" />
+                            <TextBlock Grid.Column="1" Text="{Binding Kalan}" FontWeight="SemiBold" />
+                        </Grid>
+                        <Border Height="1" Background="{DynamicResource KartKenari}" Margin="0,4" />
+                        <TextBlock Text="Bilgi amaçlıdır, mali değeri yoktur." Classes="ipucu" HorizontalAlignment="Center" />
+                </StackPanel>
+            </ScrollViewer>
+            <Button Grid.Row="1" Content="Kapat" Classes="dokunmatik" IsCancel="True" IsDefault="True"
+                    HorizontalAlignment="Stretch" Margin="0,14,0,0" Command="{Binding VazgecCommand}" />
+        </Grid>
+    </Border>
+
+</UserControl>

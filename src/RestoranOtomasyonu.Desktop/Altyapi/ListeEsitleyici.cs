@@ -15,21 +15,28 @@ public abstract class GuncellenenOge<TModel>(TModel model) : ObservableObject
     public void Guncelle(TModel yeni)
     {
         Model = yeni;
+        ModelDegisti();
 
         // Boş ad, tüm özelliklerin değiştiğini bildirir: öğenin metinleri modelden ve saatten türetilir.
         OnPropertyChanged(string.Empty);
+    }
+
+    /// <summary>Alt listesi olan öğeler (ör. mutfak fişindeki ürünler) bunları burada eşitler.</summary>
+    protected virtual void ModelDegisti()
+    {
     }
 }
 
 /// <summary>Ekrandaki bir listeyi yeni gelen verilerle, değişmeyen öğeleri koruyarak eşitler.</summary>
 public static class ListeEsitleyici
 {
-    public static void Esitle<TOge, TModel>(
+    public static void Esitle<TOge, TModel, TKimlik>(
         this ObservableCollection<TOge> liste,
         IReadOnlyList<TModel> modeller,
-        Func<TModel, int> kimlik,
+        Func<TModel, TKimlik> kimlik,
         Func<TModel, TOge> olustur)
         where TOge : GuncellenenOge<TModel>
+        where TKimlik : IEquatable<TKimlik>
     {
         var kalanlar = modeller.Select(kimlik).ToHashSet();
         for (var i = liste.Count - 1; i >= 0; i--)
@@ -45,7 +52,7 @@ public static class ListeEsitleyici
             var eski = -1;
             for (var j = i; j < liste.Count && eski < 0; j++)
             {
-                if (kimlik(liste[j].Model) == kimlik(modeller[i]))
+                if (kimlik(liste[j].Model).Equals(kimlik(modeller[i])))
                 {
                     eski = j;
                 }

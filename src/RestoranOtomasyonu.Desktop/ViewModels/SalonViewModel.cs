@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using RestoranOtomasyonu.Business.Mutfak;
 using RestoranOtomasyonu.Business.Salon;
 using RestoranOtomasyonu.Business.Siparisler;
 using RestoranOtomasyonu.Desktop.Altyapi;
@@ -86,6 +87,17 @@ public sealed partial class SalonViewModel(SayfaBaglami baglam, IKabuk kabuk) : 
     [ObservableProperty]
     public partial string DurumOzeti { get; private set; } = string.Empty;
 
+    private ServisKartiViewModel? _servisKarti;
+
+    /// <summary>Mutfakta hazırlanmış, masaya götürülmeyi bekleyen ürünler (hesabı kapanmış masalarınkiler de).</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ServisVar), nameof(ServisMetni))]
+    public partial IReadOnlyList<MutfakKalemi> ServisBekleyenler { get; private set; } = [];
+
+    public bool ServisVar => ServisBekleyenler.Count > 0;
+
+    public string ServisMetni => $"Servis bekleyen ({ServisBekleyenler.Count})";
+
     protected override async Task<string?> VerileriGetirAsync()
     {
         IReadOnlyList<MasaDurumu> durumlar = [];
@@ -96,7 +108,35 @@ public sealed partial class SalonViewModel(SayfaBaglami baglam, IKabuk kabuk) : 
         }
 
         Goster(durumlar);
+
+        IReadOnlyList<MutfakKalemi> hazirlar = [];
+        (basarili, hata) = await DeneAsync<MutfakServisi>(async servis => hazirlar = await servis.ServisBekleyenleriListeleAsync());
+        if (!basarili)
+        {
+            return hata;
+        }
+
+        ServisBekleyenler = hazirlar;
+        _servisKarti?.Guncelle(hazirlar);
         return null;
+    }
+
+    /// <summary>Hazır ürünlerin listesini açar; kart açıkken liste kendiliğinden güncellenir.</summary>
+    [RelayCommand]
+    private async Task ServisBekleyenleriGosterAsync()
+    {
+        _servisKarti = new ServisKartiViewModel(ServisEtAsync, Baglam.Saat);
+        _servisKarti.Guncelle(ServisBekleyenler);
+        await Baglam.Kaplama.SorAsync(_servisKarti);
+        _servisKarti = null;
+        YenileCommand.Execute(null);
+    }
+
+    /// <returns>Hata mesajı; işlem başarılıysa <c>null</c>.</returns>
+    private Task<string?> ServisEtAsync(MutfakKalemi kalem)
+    {
+        return SiradaAsync(async () =>
+            (await DeneAsync<SiparisServisi>(servis => servis.ServisEdildiAsync(kalem.SiparisId, kalem.KalemId))).Hata);
     }
 
     /// <remarks>Aynı anda iki masaya dokunulmasın diye eşzamanlı çalışmaz.</remarks>

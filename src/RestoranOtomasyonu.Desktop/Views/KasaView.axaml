@@ -1,0 +1,257 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:RestoranOtomasyonu.Desktop.ViewModels"
+             x:Class="RestoranOtomasyonu.Desktop.Views.KasaView"
+             x:DataType="vm:KasaViewModel">
+
+    <UserControl.Styles>
+        <Style Selector="Border.hesap">
+            <Setter Property="CornerRadius" Value="10" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Padding" Value="14,10" />
+            <Setter Property="Background" Value="{DynamicResource KartArkaPlani}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource KartKenari}" />
+        </Style>
+        <!-- Hesabı isteyen masa: salon planındaki gibi bordo çerçeve -->
+        <Style Selector="Border.hesap.istendi">
+            <Setter Property="BorderThickness" Value="3" />
+            <Setter Property="Padding" Value="12,8" />
+            <Setter Property="BorderBrush" Value="{DynamicResource MasaHesapKenari}" />
+        </Style>
+        <Style Selector="Border.hesap.secili">
+            <Setter Property="Background" Value="{DynamicResource MenuSeciliArkaPlani}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource MenuSeciliArkaPlani}" />
+            <Setter Property="TextElement.Foreground" Value="{DynamicResource MenuSeciliYazi}" />
+        </Style>
+    </UserControl.Styles>
+
+    <Grid RowDefinitions="Auto,Auto,*" Margin="20,16">
+        <Grid ColumnDefinitions="Auto,*,Auto">
+            <StackPanel Orientation="Horizontal" Spacing="14">
+                <TextBlock Text="Kasa" Classes="sayfa-baslik" VerticalAlignment="Center" />
+                <TextBlock Text="{Binding Ozet}" Classes="ikincil" VerticalAlignment="Center" />
+            </StackPanel>
+            <TextBlock Grid.Column="1" Text="Bilgiler güncellenemedi" Foreground="{StaticResource HataRengi}"
+                       ToolTip.Tip="{Binding YenilemeHatasi}" IsVisible="{Binding YenilemeHatasiVar}"
+                       HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,12,0" />
+            <Button Grid.Column="2" Content="Yenile" Classes="orta" Command="{Binding YenileCommand}" />
+        </Grid>
+
+        <Border Grid.Row="1" Classes="kart hata" Margin="0,12,0,0" IsVisible="{Binding HataVar}">
+            <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Text="{Binding HataMesaji}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                <Button Grid.Column="1" Content="Kapat" Command="{Binding HatayiKapatCommand}" Margin="12,0,0,0" />
+            </Grid>
+        </Border>
+
+        <Grid Grid.Row="2" ColumnDefinitions="220,*" Margin="0,12,0,0">
+            <!-- Sol: açık hesaplar -->
+            <ScrollViewer>
+                <ItemsControl ItemsSource="{Binding Hesaplar}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <StackPanel Spacing="8" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:HesapKarti">
+                            <Button Classes="yalin" HorizontalAlignment="Stretch" AutomationProperties.Name="{Binding MasaAdi}"
+                                    Command="{Binding $parent[UserControl].((vm:KasaViewModel)DataContext).HesapSecCommand}"
+                                    CommandParameter="{Binding}">
+                                <Border Classes="hesap" Classes.istendi="{Binding HesapIstendiMi}" Classes.secili="{Binding SeciliMi}">
+                                    <StackPanel Spacing="2">
+                                        <Grid ColumnDefinitions="*,Auto">
+                                            <TextBlock Text="{Binding MasaAdi}" FontSize="17" FontWeight="SemiBold" />
+                                            <TextBlock Grid.Column="1" Text="{Binding Kalan}" FontSize="17" FontWeight="SemiBold" />
+                                        </Grid>
+                                        <TextBlock Text="{Binding KisiVeSure}" FontSize="13" Opacity="0.85" />
+                                        <TextBlock Text="Hesap istendi" FontSize="13" FontWeight="SemiBold"
+                                                   IsVisible="{Binding HesapIstendiMi}" />
+                                    </StackPanel>
+                                </Border>
+                            </Button>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+            <TextBlock Text="Açık hesap yok." Classes="ikincil" IsVisible="{Binding HesapYok}" />
+
+            <Grid Grid.Column="1" RowDefinitions="Auto,*" Margin="16,0,0,0">
+                <!-- Az önce kapanan hesap: para üstü ve fiş -->
+                <Border Classes="kart bilgi" Margin="0,0,0,12" IsVisible="{Binding KapananVar}">
+                    <Grid ColumnDefinitions="*,Auto,Auto">
+                        <TextBlock Text="{Binding SonKapanan.Metin, FallbackValue=''}" FontSize="17" FontWeight="SemiBold"
+                                   TextWrapping="Wrap" VerticalAlignment="Center" />
+                        <Button Grid.Column="1" Content="Fişi göster" Classes="orta" Margin="12,0,0,0"
+                                Command="{Binding KapananFisiGosterCommand}" />
+                        <Button Grid.Column="2" Content="Kapat" Classes="orta" Margin="8,0,0,0"
+                                Command="{Binding KapananiKapatCommand}" />
+                    </Grid>
+                </Border>
+
+                <TextBlock Grid.Row="1" Text="Ödeme almak için soldan bir hesap seçin." Classes="ikincil" FontSize="16"
+                           HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding SecimBekleniyor}" />
+
+                <Grid Grid.Row="1" ColumnDefinitions="*,340" IsVisible="{Binding SeciliVar}">
+                    <!-- Orta: hesabın ayrıntısı -->
+                    <Border Classes="kart" Padding="16" DataContext="{Binding SeciliHesap}" x:DataType="vm:HesapKarti">
+                        <Grid RowDefinitions="Auto,*,Auto">
+                            <StackPanel Spacing="10" Margin="0,0,0,12">
+                                <StackPanel>
+                                    <TextBlock Text="{Binding Baslik, FallbackValue=''}" Classes="kart-baslik" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Text="{Binding GarsonMetni, FallbackValue=''}" Classes="ikincil" TextWrapping="Wrap" />
+                                </StackPanel>
+                                <WrapPanel>
+                                    <Button Content="Fiş" Classes="orta" Margin="0,0,8,8"
+                                            Command="{Binding $parent[UserControl].((vm:KasaViewModel)DataContext).FisGosterCommand}" />
+                                    <Button Content="İndirim" Classes="orta" Margin="0,0,8,8"
+                                            Command="{Binding $parent[UserControl].((vm:KasaViewModel)DataContext).IndirimUygulaCommand}" />
+                                    <Button Content="İndirimi kaldır" Classes="orta" Margin="0,0,0,8" IsVisible="{Binding IndirimVar, FallbackValue=False}"
+                                            Command="{Binding $parent[UserControl].((vm:KasaViewModel)DataContext).IndirimiKaldirCommand}" />
+                                </WrapPanel>
+                                <Border Classes="kart bilgi" IsVisible="{Binding GonderilmemisVar, FallbackValue=False}">
+                                    <TextBlock Text="Mutfağa gönderilmemiş ürün var (*). Garson gönderene ya da çıkarana kadar hesap kapatılamaz."
+                                               TextWrapping="Wrap" />
+                                </Border>
+                            </StackPanel>
+
+                            <TextBlock Grid.Row="1" Text="Siparişte ürün yok." Classes="ikincil"
+                                       IsVisible="{Binding KalemYok, FallbackValue=False}" />
+                            <ScrollViewer Grid.Row="1">
+                                <ItemsControl ItemsSource="{Binding Kalemler, FallbackValue={x:Null}}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:HesapSatiri">
+                                            <Grid ColumnDefinitions="*,Auto,Auto" Margin="0,4">
+                                                <TextBlock Text="{Binding Metin}" FontSize="15" TextWrapping="Wrap" />
+                                                <TextBlock Grid.Column="1" Text=" *" FontSize="15" IsVisible="{Binding GonderilmediMi}" />
+                                                <TextBlock Grid.Column="2" Text="{Binding Tutar}" FontSize="15" Margin="12,0,0,0" />
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </ScrollViewer>
+
+                            <StackPanel Grid.Row="2" Spacing="4" Margin="0,12,0,0">
+                                <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding IndirimVar, FallbackValue=False}">
+                                    <TextBlock Text="Ara toplam" Classes="ikincil" />
+                                    <TextBlock Grid.Column="1" Text="{Binding AraToplam, FallbackValue=''}" />
+                                </Grid>
+                                <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding IndirimVar, FallbackValue=False}">
+                                    <TextBlock Text="{Binding IndirimMetni, FallbackValue=''}" Classes="ikincil" />
+                                    <TextBlock Grid.Column="1" Text="{Binding IndirimTutari, FallbackValue=''}" />
+                                </Grid>
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Text="Toplam" FontSize="16" />
+                                    <TextBlock Grid.Column="1" Text="{Binding Toplam, FallbackValue=''}" FontSize="16" />
+                                </Grid>
+                                <ItemsControl ItemsSource="{Binding Odemeler, FallbackValue={x:Null}}" IsVisible="{Binding OdemeVar, FallbackValue=False}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="x:String">
+                                            <TextBlock Text="{Binding}" Classes="ikincil" TextWrapping="Wrap" />
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Text="Kalan" FontSize="22" FontWeight="SemiBold" />
+                                    <TextBlock Grid.Column="1" Text="{Binding Kalan, FallbackValue=''}" FontSize="22" FontWeight="SemiBold"
+                                               Foreground="{DynamicResource BordoYazi}" />
+                                </Grid>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <!-- Sağ: ödeme paneli -->
+                    <Border Grid.Column="1" Classes="kart" Padding="16" Margin="16,0,0,0">
+                        <Panel>
+                            <Grid RowDefinitions="*,Auto" IsVisible="{Binding SeciliHesap.OdenecekVar, FallbackValue=False}">
+                                <ScrollViewer>
+                                    <StackPanel Spacing="10">
+                                        <TextBlock Text="Ödeme" Classes="kart-baslik" />
+
+                                        <Grid ColumnDefinitions="*,8,*">
+                                            <Button Content="Nakit" Classes="hazir-secenek" Classes.secili="{Binding NakitMi}"
+                                                    HorizontalAlignment="Stretch" Margin="0" FontSize="16"
+                                                    Command="{Binding YontemSecCommand}" CommandParameter="Nakit" />
+                                            <Button Grid.Column="2" Content="Kart" Classes="hazir-secenek" Classes.secili="{Binding KartMi}"
+                                                    HorizontalAlignment="Stretch" Margin="0" FontSize="16"
+                                                    Command="{Binding YontemSecCommand}" CommandParameter="Kart" />
+                                        </Grid>
+
+                                        <StackPanel Spacing="4">
+                                            <Label Content="Ödenecek tutar (TL)" Target="{Binding #TutarKutusu}" Padding="0" />
+                                            <Grid ColumnDefinitions="*,8,Auto">
+                                                <TextBox x:Name="TutarKutusu" Classes="dokunmatik" Text="{Binding TutarMetni}" MaxLength="12" />
+                                                <Button Grid.Column="2" Content="Tamamı" Classes="orta" VerticalAlignment="Stretch"
+                                                        Command="{Binding TamamiCommand}" />
+                                            </Grid>
+                                        </StackPanel>
+
+                                        <StackPanel Spacing="4">
+                                            <Grid ColumnDefinitions="Auto,*,Auto,8,Auto">
+                                                <Button Content="−" Classes="orta" FontSize="18" AutomationProperties.Name="Kişi azalt"
+                                                        Command="{Binding KisiAzaltCommand}" />
+                                                <TextBlock Grid.Column="1" Text="{Binding BolunecekKisi, StringFormat='{}{0} kişi'}" FontSize="16"
+                                                           HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                                <Button Grid.Column="2" Content="+" Classes="orta" FontSize="18" AutomationProperties.Name="Kişi artır"
+                                                        Command="{Binding KisiArtirCommand}" />
+                                                <Button Grid.Column="4" Content="Eşit böl" Classes="orta" Command="{Binding EsitBolCommand}" />
+                                            </Grid>
+                                            <TextBlock Text="{Binding BolmeMetni}" Classes="ikincil" IsVisible="{Binding BolunuyorMu}" />
+                                        </StackPanel>
+
+                                        <StackPanel Spacing="6" IsVisible="{Binding NakitMi}">
+                                            <Label Content="Alınan para (TL)" Target="{Binding #AlinanKutusu}" Padding="0" />
+                                            <Grid ColumnDefinitions="*,8,Auto">
+                                                <TextBox x:Name="AlinanKutusu" Classes="dokunmatik" Text="{Binding AlinanMetni}"
+                                                         MaxLength="12" PlaceholderText="Tam tutar" />
+                                                <Button Grid.Column="2" Content="Temizle" Classes="orta" VerticalAlignment="Stretch"
+                                                        Command="{Binding AlinaniTemizleCommand}" />
+                                            </Grid>
+                                            <ItemsControl ItemsSource="{Binding Banknotlar}">
+                                                <ItemsControl.ItemsPanel>
+                                                    <ItemsPanelTemplate>
+                                                        <UniformGrid Rows="1" />
+                                                    </ItemsPanelTemplate>
+                                                </ItemsControl.ItemsPanel>
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate x:DataType="x:Int32">
+                                                        <Button Classes="hazir-secenek" MinWidth="0" Padding="2,8" Margin="2,0"
+                                                                HorizontalAlignment="Stretch" Content="{Binding StringFormat='+{0}'}"
+                                                                Command="{Binding $parent[UserControl].((vm:KasaViewModel)DataContext).BanknotEkleCommand}"
+                                                                CommandParameter="{Binding}" />
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                            <Grid ColumnDefinitions="*,Auto" Margin="0,4,0,0">
+                                                <TextBlock Text="Para üstü" FontSize="18" VerticalAlignment="Center" />
+                                                <TextBlock Grid.Column="1" Text="{Binding ParaUstuMetni}" FontSize="22" FontWeight="SemiBold" />
+                                            </Grid>
+                                        </StackPanel>
+                                    </StackPanel>
+                                </ScrollViewer>
+
+                                <StackPanel Grid.Row="1" Spacing="6" Margin="0,10,0,0">
+                                    <TextBlock Text="{Binding OdemeHatasi}" Foreground="{StaticResource HataRengi}" TextWrapping="Wrap"
+                                               IsVisible="{Binding OdemeHatasi, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                                    <Button Content="{Binding OdemeDugmesi}" Classes="accent dokunmatik" HorizontalAlignment="Stretch"
+                                            Command="{Binding OdemeAlCommand}" />
+                                </StackPanel>
+                            </Grid>
+
+                            <!-- Ödenecek tutar kalmadı (ör. tamamı ikram edildi) -->
+                            <StackPanel Spacing="12" VerticalAlignment="Center" IsVisible="{Binding SeciliHesap.OdemesizKapatilabilirMi, FallbackValue=False}">
+                                <TextBlock Text="Bu hesapta ödenecek tutar yok." TextWrapping="Wrap" TextAlignment="Center" />
+                                <Button Content="Ödemesiz kapat" Classes="accent dokunmatik" HorizontalAlignment="Stretch"
+                                        Command="{Binding OdemesizKapatCommand}" />
+                            </StackPanel>
+                            <TextBlock Text="Siparişte ürün yok; ödeme alınamaz. Masa boşaldıysa garson siparişi iptal edebilir."
+                                       Classes="ikincil" TextWrapping="Wrap" TextAlignment="Center" VerticalAlignment="Center"
+                                       IsVisible="{Binding SeciliHesap.KalemYok, FallbackValue=False}" />
+                        </Panel>
+                    </Border>
+                </Grid>
+            </Grid>
+        </Grid>
+    </Grid>
+
+</UserControl>
