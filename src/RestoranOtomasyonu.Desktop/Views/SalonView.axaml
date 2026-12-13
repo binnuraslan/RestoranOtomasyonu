@@ -5,7 +5,7 @@
              x:DataType="vm:SalonViewModel">
 
     <UserControl.Styles>
-        <!-- Masa kartı: boş = mavi, dolu = bordo, rezerve = krem, hesap bekleyen = bordo çerçeve -->
+        <!-- Masa kartı: boş = açık zeytin, dolu = bordo, rezerve = krem, hesap bekleyen = bordo çerçeve -->
         <Style Selector="Border.masa">
             <Setter Property="CornerRadius" Value="10" />
             <Setter Property="BorderThickness" Value="2" />
@@ -46,7 +46,7 @@
         </Style>
         <Style Selector="Border.masa.dolu Border.etiket">
             <Setter Property="Background" Value="{DynamicResource MasaDoluYazi}" />
-            <Setter Property="TextElement.Foreground" Value="#5E0B0B" />
+            <Setter Property="TextElement.Foreground" Value="{DynamicResource MasaDoluArkaPlani}" />
         </Style>
 
         <!-- Alttaki renk açıklaması -->

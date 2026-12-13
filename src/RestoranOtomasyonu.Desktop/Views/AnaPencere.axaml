@@ -34,7 +34,7 @@
                 <DataTemplate x:DataType="altyapi:Bildirim">
                     <Border Classes="bildirim">
                         <Grid ColumnDefinitions="Auto,*">
-                            <Ellipse Width="10" Height="10" Fill="{StaticResource PudraMavi}"
+                            <Ellipse Width="10" Height="10" Fill="{StaticResource BildirimNoktasi}"
                                      VerticalAlignment="Center" Margin="0,0,12,0" />
                             <TextBlock Grid.Column="1" Text="{Binding Mesaj}" TextWrapping="Wrap" FontSize="14" />
                         </Grid>
