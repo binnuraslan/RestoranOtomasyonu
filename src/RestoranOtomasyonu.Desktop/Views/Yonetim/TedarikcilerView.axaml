@@ -1,0 +1,78 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:RestoranOtomasyonu.Desktop.ViewModels.Yonetim"
+             xmlns:altyapi="using:RestoranOtomasyonu.Desktop.Altyapi"
+             x:Class="RestoranOtomasyonu.Desktop.Views.Yonetim.TedarikcilerView"
+             x:DataType="vm:TedarikcilerViewModel">
+    <Grid RowDefinitions="Auto,Auto,*" Margin="20,16">
+        <Grid ColumnDefinitions="*,Auto">
+            <TextBlock Text="Malzemelerin alındığı firmalar." Classes="ikincil" VerticalAlignment="Center" />
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+                <Button Content="Yenile" Classes="orta" Command="{Binding YenileCommand}" />
+                <Button Content="Yeni tedarikçi" Classes="orta accent" Command="{Binding YeniCommand}" />
+            </StackPanel>
+        </Grid>
+
+        <Border Grid.Row="1" Classes="kart hata" Margin="0,12,0,0" IsVisible="{Binding HataVar}">
+            <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Text="{Binding HataMesaji}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                <Button Grid.Column="1" Content="Kapat" Command="{Binding HatayiKapatCommand}" Margin="12,0,0,0" />
+            </Grid>
+        </Border>
+
+        <Grid Grid.Row="2" ColumnDefinitions="*,340" Margin="0,12,0,0">
+            <DataGrid x:Name="Tablo" ItemsSource="{Binding Satirlar}" SelectedItem="{Binding SeciliSatir}">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="Firma" Binding="{Binding Ad}" Width="1.6*" />
+                    <DataGridTextColumn Header="Yetkili" Binding="{Binding YetkiliKisi}" Width="1.3*" />
+                    <DataGridTextColumn Header="Telefon" Binding="{Binding Telefon, Converter={x:Static altyapi:Donusturuculer.Telefon}}" Width="135" />
+                    <DataGridTextColumn Header="Malzeme" Binding="{Binding MalzemeSayisi}" Width="90" />
+                </DataGrid.Columns>
+            </DataGrid>
+            <TextBlock Text="Kayıt yok." Classes="ikincil" IsVisible="{Binding ListeBos}"
+                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+
+            <Border Grid.Column="1" Classes="kart" Margin="16,0,0,0" Padding="18">
+                <Panel>
+                    <TextBlock Text="Düzenlemek için soldan bir kayıt seçin ya da yeni kayıt ekleyin." Classes="ikincil"
+                               TextWrapping="Wrap" TextAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding FormYok}" />
+                    <Grid RowDefinitions="*,Auto" IsVisible="{Binding FormVar}">
+                        <ScrollViewer>
+                            <StackPanel Spacing="12" Margin="0,0,14,0" DataContext="{Binding Form}" x:DataType="vm:TedarikciFormu">
+                                <StackPanel>
+                                    <TextBlock Text="{Binding Baslik}" Classes="kart-baslik" TextWrapping="Wrap" />
+                                    <TextBlock Text="{Binding MalzemeMetni}" Classes="ikincil" />
+                                </StackPanel>
+                                <StackPanel>
+                                    <TextBlock Text="Firma adı" Classes="alan" />
+                                    <TextBox Text="{Binding Ad}" MaxLength="100" />
+                                </StackPanel>
+                                <StackPanel>
+                                    <TextBlock Text="Yetkili kişi (isteğe bağlı)" Classes="alan" />
+                                    <TextBox Text="{Binding YetkiliKisi}" MaxLength="100" />
+                                </StackPanel>
+                                <StackPanel>
+                                    <TextBlock Text="Telefon (isteğe bağlı)" Classes="alan" />
+                                    <TextBox Text="{Binding Telefon}" MaxLength="20" />
+                                </StackPanel>
+                                <StackPanel>
+                                    <TextBlock Text="E-posta (isteğe bağlı)" Classes="alan" />
+                                    <TextBox Text="{Binding Eposta}" MaxLength="100" />
+                                </StackPanel>
+                                <WrapPanel IsVisible="{Binding DuzenlemeMi}" Margin="0,6,0,0">
+                                    <Button Content="Sil" Classes="orta" Margin="0,0,8,8"
+                                            Command="{Binding $parent[UserControl].((vm:TedarikcilerViewModel)DataContext).SilCommand}" />
+                                </WrapPanel>
+                            </StackPanel>
+                        </ScrollViewer>
+                        <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" Margin="0,14,0,0">
+                            <Button Content="Vazgeç" Classes="orta" Command="{Binding GeriAlCommand}" />
+                            <Button Content="Kaydet" Classes="orta accent" Command="{Binding KaydetCommand}" />
+                        </StackPanel>
+                    </Grid>
+                </Panel>
+            </Border>
+        </Grid>
+    </Grid>
+
+</UserControl>

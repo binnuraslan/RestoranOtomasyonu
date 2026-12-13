@@ -258,6 +258,21 @@
             <Setter Property="Foreground" Value="{DynamicResource MenuSeciliYazi}" />
         </Style>
 
+        <Style Selector="Button.sol-menu Border.rozet">
+            <Setter Property="CornerRadius" Value="9" />
+            <Setter Property="Padding" Value="7,1" />
+            <Setter Property="Margin" Value="8,0,0,0" />
+            <Setter Property="Background" Value="{DynamicResource MenuSeciliArkaPlani}" />
+            <Setter Property="TextElement.Foreground" Value="{DynamicResource MenuSeciliYazi}" />
+        </Style>
+        <Style Selector="Button.sol-menu.secili Border.rozet">
+            <Setter Property="Background" Value="{DynamicResource MenuSeciliYazi}" />
+            <Setter Property="TextElement.Foreground" Value="{DynamicResource MenuSeciliArkaPlani}" />
+        </Style>
+        <Style Selector="Button.sol-menu">
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        </Style>
+
         <!-- ================================================ Dokunmalı kartlar -->
         <!-- Görünüşü tamamen içindeki karttan gelen düğme (masa ve ürün kartları) -->
         <Style Selector="Button.yalin">

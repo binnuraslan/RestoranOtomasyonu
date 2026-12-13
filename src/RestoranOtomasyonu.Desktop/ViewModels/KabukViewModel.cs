@@ -1,7 +1,9 @@
+using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.Extensions.DependencyInjection;
 using RestoranOtomasyonu.Business.Guvenlik;
+using RestoranOtomasyonu.Business.Stok;
 using RestoranOtomasyonu.Desktop.Altyapi;
 using RestoranOtomasyonu.Desktop.ViewModels.Yonetim;
 using RestoranOtomasyonu.Domain.Personeller;
@@ -16,6 +18,9 @@ public interface IKabuk
 
     /// <summary>Menüde seçili bölümün ana sayfasına döner (ör. siparişten salon planına).</summary>
     void BolumeDon();
+
+    /// <summary>Menüdeki "Stok" yanındaki kritik malzeme sayısını yeniler (ör. mal girişinden sonra).</summary>
+    void StokUyarisiniYenile();
 }
 
 /// <summary>Sol menüdeki bir bölüm. Yalnızca <see cref="Yetki"/>'si olan personele gösterilir.</summary>
@@ -30,6 +35,13 @@ public sealed partial class MenuDugmesi(MenuOgesi oge) : ObservableObject
 
     [ObservableProperty]
     public partial bool SeciliMi { get; set; }
+
+    /// <summary>Başlığın yanında gösterilen sayı (ör. kritik malzeme sayısı); yoksa <c>null</c>.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(RozetVar))]
+    public partial string? Rozet { get; set; }
+
+    public bool RozetVar => Rozet is not null;
 }
 
 /// <summary>
@@ -42,6 +54,9 @@ public sealed partial class MenuDugmesi(MenuOgesi oge) : ObservableObject
 public sealed partial class KabukViewModel : SayfaViewModel, IKabuk, ISayfaYasamDongusu
 {
     private readonly IServiceProvider _servisler;
+    private readonly MenuDugmesi? _stokDugmesi;
+    private DispatcherTimer? _stokZamanlayici;
+    private bool _stokSorgulaniyor;
     private bool _gorunur;
 
     public KabukViewModel(SayfaBaglami baglam, IServiceProvider servisler, SaatGostergesi saat, AktifKullanici personel)
@@ -51,6 +66,7 @@ public sealed partial class KabukViewModel : SayfaViewModel, IKabuk, ISayfaYasam
         Saat = saat;
         Personel = personel;
         MenuDugmeleri = TumBolumler.Where(oge => personel.YetkisiVarMi(oge.Yetki)).Select(oge => new MenuDugmesi(oge)).ToList();
+        _stokDugmesi = MenuDugmeleri.FirstOrDefault(d => d.Oge.Yetki == Yetki.StokYonetimi);
         BolumAc(MenuDugmeleri.FirstOrDefault());
     }
 
@@ -62,8 +78,10 @@ public sealed partial class KabukViewModel : SayfaViewModel, IKabuk, ISayfaYasam
         new("Kasa", Yetki.OdemeAlma, (servisler, _) => ActivatorUtilities.CreateInstance<KasaViewModel>(servisler)),
         new("Rezervasyonlar", Yetki.RezervasyonYonetimi, (servisler, _) => new RezervasyonlarViewModel(
             Olustur<GunlukRezervasyonlarViewModel>(servisler), Olustur<MusterilerViewModel>(servisler))),
-        Yapimda("Menü", Yetki.MenuYonetimi, "Kategori, ürün, fiyat, alerjen ve reçeteler"),
-        Yapimda("Stok", Yetki.StokYonetimi, "Malzemeler, stok girişi, fire, sayım ve tedarikçiler"),
+        new("Menü", Yetki.MenuYonetimi, (servisler, _) => new MenuYonetimiViewModel(
+            Olustur<UrunlerViewModel>(servisler), Olustur<KategorilerViewModel>(servisler), Olustur<AlerjenlerViewModel>(servisler))),
+        new("Stok", Yetki.StokYonetimi, (servisler, kabuk) => new StokYonetimiViewModel(
+            Olustur<MalzemelerViewModel>(servisler, kabuk), Olustur<SayimViewModel>(servisler, kabuk), Olustur<TedarikcilerViewModel>(servisler))),
         new("Personel", Yetki.PersonelYonetimi, (servisler, _) => Olustur<PersonelViewModel>(servisler)),
         new("Salon düzeni", Yetki.SalonYonetimi, (servisler, _) => new SalonDuzeniViewModel(
             Olustur<MasalarViewModel>(servisler), Olustur<BolgelerViewModel>(servisler))),
@@ -101,12 +119,45 @@ public sealed partial class KabukViewModel : SayfaViewModel, IKabuk, ISayfaYasam
     {
         _gorunur = true;
         (Icerik as ISayfaYasamDongusu)?.Gosterildi();
+        if (_stokDugmesi is not null)
+        {
+            _stokZamanlayici ??= new DispatcherTimer(StokUyariAraligi, DispatcherPriority.Background, (_, _) => StokUyarisiniYenile());
+            _stokZamanlayici.Start();
+            StokUyarisiniYenile();
+        }
     }
 
     public void Gizlendi()
     {
         _gorunur = false;
+        _stokZamanlayici?.Stop();
         (Icerik as ISayfaYasamDongusu)?.Gizlendi();
+    }
+
+    /// <summary>Siparişler stoğu düşürdüğü için kritik malzeme sayısı bu aralıkla da yenilenir.</summary>
+    public static readonly TimeSpan StokUyariAraligi = TimeSpan.FromMinutes(1);
+
+    public async void StokUyarisiniYenile()
+    {
+        if (_stokDugmesi is not { } dugme || _stokSorgulaniyor)
+        {
+            return;
+        }
+
+        _stokSorgulaniyor = true;
+        try
+        {
+            IReadOnlyList<MalzemeModeli> kritikler = [];
+            var (basarili, _) = await DeneAsync<StokServisi>(async servis => kritikler = await servis.MalzemeleriListeleAsync(yalnizcaKritikler: true));
+            if (basarili)
+            {
+                dugme.Rozet = kritikler.Count > 0 ? kritikler.Count.ToString() : null;
+            }
+        }
+        finally
+        {
+            _stokSorgulaniyor = false;
+        }
     }
 
     public void Git(ViewModelBase sayfa)
@@ -179,10 +230,10 @@ public sealed partial class KabukViewModel : SayfaViewModel, IKabuk, ISayfaYasam
         }
     }
 
-    private static T Olustur<T>(IServiceProvider servisler)
+    private static T Olustur<T>(IServiceProvider servisler, params object[] ekler)
         where T : notnull
     {
-        return ActivatorUtilities.CreateInstance<T>(servisler);
+        return ActivatorUtilities.CreateInstance<T>(servisler, ekler);
     }
 
     private static MenuOgesi Yapimda(string baslik, Yetki yetki, string aciklama)
