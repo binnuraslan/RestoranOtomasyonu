@@ -19,7 +19,7 @@
             <Setter Property="Opacity" Value="0.45" />
         </Style>
 
-        <!-- Adisyon satırı: gönderilmemişler mavi zeminli, hazır olanlar bordo kenarlı -->
+        <!-- Adisyon satırı: gönderilmemişler açık zeytin zeminli, hazır olanlar bordo kenarlı -->
         <Style Selector="Border.kalem">
             <Setter Property="CornerRadius" Value="8" />
             <Setter Property="Padding" Value="12,10" />
