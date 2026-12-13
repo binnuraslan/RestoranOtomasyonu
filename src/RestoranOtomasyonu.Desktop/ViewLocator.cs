@@ -18,6 +18,10 @@ public class ViewLocator : IDataTemplate
     {
         if (param is null)
             return null;
+
+        // Sekmeli sayfaların hepsi aynı görünümü kullanır.
+        if (param is SekmeliSayfaViewModel)
+            return new Views.SekmeliSayfa();
         
         var name = param.GetType().FullName!.Replace("ViewModel", "View", StringComparison.Ordinal);
         var type = Type.GetType(name);

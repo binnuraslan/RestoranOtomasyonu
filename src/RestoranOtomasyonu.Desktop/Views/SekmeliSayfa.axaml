@@ -1,0 +1,29 @@
+<!-- Sekmeli sayfaların ortak görünümü; ViewLocator'a SekmeliSayfaViewModel'den türeyen her sayfa için kayıtlıdır -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:RestoranOtomasyonu.Desktop.ViewModels"
+             x:Class="RestoranOtomasyonu.Desktop.Views.SekmeliSayfa"
+             x:DataType="vm:SekmeliSayfaViewModel">
+
+    <Grid RowDefinitions="Auto,*">
+        <StackPanel Orientation="Horizontal" Spacing="18" Margin="20,16,20,0">
+            <TextBlock Text="{Binding Baslik}" Classes="sayfa-baslik" VerticalAlignment="Center" />
+            <ItemsControl ItemsSource="{Binding Sekmeler}" VerticalAlignment="Center">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <StackPanel Orientation="Horizontal" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:Sekme">
+                        <Button Classes="sekme" Classes.secili="{Binding SeciliMi}" Content="{Binding Baslik}"
+                                Command="{Binding $parent[UserControl].((vm:SekmeliSayfaViewModel)DataContext).SekmeSecCommand}"
+                                CommandParameter="{Binding}" />
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </StackPanel>
+        <ContentControl Grid.Row="1" Content="{Binding SeciliSekme.Sayfa}" />
+    </Grid>
+
+</UserControl>

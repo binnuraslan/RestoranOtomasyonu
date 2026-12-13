@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.Input;
 using Microsoft.Extensions.DependencyInjection;
 using RestoranOtomasyonu.Business.Guvenlik;
 using RestoranOtomasyonu.Desktop.Altyapi;
+using RestoranOtomasyonu.Desktop.ViewModels.Yonetim;
 using RestoranOtomasyonu.Domain.Personeller;
 
 namespace RestoranOtomasyonu.Desktop.ViewModels;
@@ -59,12 +60,14 @@ public sealed partial class KabukViewModel : SayfaViewModel, IKabuk, ISayfaYasam
         new("Salon", Yetki.SiparisYonetimi, (servisler, kabuk) => ActivatorUtilities.CreateInstance<SalonViewModel>(servisler, kabuk)),
         new("Mutfak", Yetki.MutfakIslemleri, (servisler, _) => ActivatorUtilities.CreateInstance<MutfakViewModel>(servisler)),
         new("Kasa", Yetki.OdemeAlma, (servisler, _) => ActivatorUtilities.CreateInstance<KasaViewModel>(servisler)),
-        Yapimda("Rezervasyonlar", Yetki.RezervasyonYonetimi, "Günlük rezervasyon listesi ve müşteriler"),
+        new("Rezervasyonlar", Yetki.RezervasyonYonetimi, (servisler, _) => new RezervasyonlarViewModel(
+            Olustur<GunlukRezervasyonlarViewModel>(servisler), Olustur<MusterilerViewModel>(servisler))),
         Yapimda("Menü", Yetki.MenuYonetimi, "Kategori, ürün, fiyat, alerjen ve reçeteler"),
         Yapimda("Stok", Yetki.StokYonetimi, "Malzemeler, stok girişi, fire, sayım ve tedarikçiler"),
-        Yapimda("Personel", Yetki.PersonelYonetimi, "Personel hesapları ve geçici parolalar"),
-        Yapimda("Salon düzeni", Yetki.SalonYonetimi, "Bölge ve masa tanımları"),
-        Yapimda("İşlem günlüğü", Yetki.IslemGunlugu, "Kritik işlemlerin kaydı"),
+        new("Personel", Yetki.PersonelYonetimi, (servisler, _) => Olustur<PersonelViewModel>(servisler)),
+        new("Salon düzeni", Yetki.SalonYonetimi, (servisler, _) => new SalonDuzeniViewModel(
+            Olustur<MasalarViewModel>(servisler), Olustur<BolgelerViewModel>(servisler))),
+        new("İşlem günlüğü", Yetki.IslemGunlugu, (servisler, _) => Olustur<IslemGunluguViewModel>(servisler)),
         Yapimda("Raporlar", Yetki.Raporlar, "Satış, stok ve personel raporları"),
         Yapimda("Yapay zeka asistanı", Yetki.YapayZekaAsistani, "Yönetici asistanı ve gün sonu yorumu"),
     ];
@@ -174,6 +177,12 @@ public sealed partial class KabukViewModel : SayfaViewModel, IKabuk, ISayfaYasam
         {
             dugme.SeciliMi = dugme == secili;
         }
+    }
+
+    private static T Olustur<T>(IServiceProvider servisler)
+        where T : notnull
+    {
+        return ActivatorUtilities.CreateInstance<T>(servisler);
     }
 
     private static MenuOgesi Yapimda(string baslik, Yetki yetki, string aciklama)
