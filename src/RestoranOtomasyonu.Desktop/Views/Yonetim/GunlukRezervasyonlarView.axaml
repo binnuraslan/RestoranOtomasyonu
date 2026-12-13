@@ -1,0 +1,239 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:RestoranOtomasyonu.Desktop.ViewModels.Yonetim"
+             xmlns:rez="using:RestoranOtomasyonu.Business.Rezervasyonlar"
+             xmlns:sys="using:System"
+             xmlns:altyapi="using:RestoranOtomasyonu.Desktop.Altyapi"
+             x:Class="RestoranOtomasyonu.Desktop.Views.Yonetim.GunlukRezervasyonlarView"
+             x:DataType="vm:GunlukRezervasyonlarViewModel">
+
+    <Grid RowDefinitions="Auto,Auto,*" Margin="20,16">
+        <!-- Gün seçimi -->
+        <Grid ColumnDefinitions="Auto,*,Auto">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <Button Content="‹" Classes="orta" FontSize="18" AutomationProperties.Name="Önceki gün"
+                        Command="{Binding GunDegistirCommand}" CommandParameter="geri" />
+                <CalendarDatePicker SelectedDate="{Binding Gun}" Width="150" VerticalAlignment="Center" />
+                <Button Content="›" Classes="orta" FontSize="18" AutomationProperties.Name="Sonraki gün"
+                        Command="{Binding GunDegistirCommand}" CommandParameter="ileri" />
+                <Button Content="Bugün" Classes="orta" Command="{Binding GunDegistirCommand}" CommandParameter="bugun" />
+                <StackPanel VerticalAlignment="Center" Margin="8,0,0,0">
+                    <TextBlock Text="{Binding GunMetni}" FontWeight="SemiBold" />
+                    <TextBlock Text="{Binding Ozet}" Classes="ipucu" />
+                </StackPanel>
+            </StackPanel>
+            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8">
+                <Button Content="Yenile" Classes="orta" Command="{Binding YenileCommand}" />
+                <Button Content="Yeni rezervasyon" Classes="orta accent" Command="{Binding YeniRezervasyonCommand}" />
+            </StackPanel>
+        </Grid>
+
+        <Border Grid.Row="1" Classes="kart hata" Margin="0,12,0,0" IsVisible="{Binding HataVar}">
+            <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Text="{Binding HataMesaji}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                <Button Grid.Column="1" Content="Kapat" Command="{Binding HatayiKapatCommand}" Margin="12,0,0,0" />
+            </Grid>
+        </Border>
+
+        <Grid Grid.Row="2" ColumnDefinitions="*,400" Margin="0,12,0,0">
+            <DataGrid ItemsSource="{Binding Rezervasyonlar}" SelectedItem="{Binding Secili}">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="Saat" Binding="{Binding Saat}" Width="125" />
+                    <DataGridTextColumn Header="Müşteri" Binding="{Binding Musteri}" Width="1.6*" />
+                    <DataGridTextColumn Header="Kişi" Binding="{Binding Kisi}" Width="70" />
+                    <DataGridTextColumn Header="Masa" Binding="{Binding Masa}" Width="1.4*" />
+                    <DataGridTextColumn Header="Durum" Binding="{Binding Durum}" Width="*" />
+                </DataGrid.Columns>
+            </DataGrid>
+            <TextBlock Text="Bu gün için rezervasyon yok." Classes="ikincil" IsVisible="{Binding ListeBos}"
+                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+
+            <Border Grid.Column="1" Classes="kart" Margin="16,0,0,0" Padding="18">
+                <Panel>
+                    <TextBlock Text="Ayrıntısı için soldan bir rezervasyon seçin." Classes="ikincil" TextWrapping="Wrap"
+                               TextAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding PanelBos}" />
+
+                    <!-- Seçilen rezervasyon -->
+                    <StackPanel Spacing="10" IsVisible="{Binding $parent[UserControl].((vm:GunlukRezervasyonlarViewModel)DataContext).AyrintiVar}" DataContext="{Binding Secili}" x:DataType="vm:RezervasyonSatiri">
+                        <TextBlock Text="{Binding Musteri, FallbackValue=''}" Classes="kart-baslik" />
+                        <TextBlock Text="{Binding Telefon, Converter={x:Static altyapi:Donusturuculer.Telefon}, FallbackValue=''}" Classes="ikincil" />
+                        <Border Classes="kart bilgi">
+                            <StackPanel Spacing="2">
+                                <TextBlock Text="{Binding Saat, FallbackValue=''}" FontSize="18" FontWeight="SemiBold" />
+                                <TextBlock Text="{Binding Masa, FallbackValue=''}" />
+                                <TextBlock Text="{Binding Kisi, StringFormat='{}{0} kişi', FallbackValue=''}" />
+                                <TextBlock Text="{Binding Durum, FallbackValue=''}" FontWeight="SemiBold" />
+                            </StackPanel>
+                        </Border>
+                        <TextBlock Text="{Binding Not, FallbackValue=''}" TextWrapping="Wrap" FontStyle="Italic" />
+                        <TextBlock Text="{Binding Model.IptalNedeni, StringFormat='İptal nedeni: {0}', FallbackValue=''}" Classes="ikincil"
+                                   TextWrapping="Wrap" IsVisible="{Binding Model.IptalNedeni, Converter={x:Static ObjectConverters.IsNotNull}, FallbackValue=False}" />
+                        <WrapPanel IsVisible="{Binding BekleniyorMu, FallbackValue=False}">
+                            <Button Content="Değiştir" Classes="orta" Margin="0,0,8,8"
+                                    Command="{Binding $parent[UserControl].((vm:GunlukRezervasyonlarViewModel)DataContext).DegistirCommand}" />
+                            <Button Content="Gelmedi" Classes="orta" Margin="0,0,8,8"
+                                    Command="{Binding $parent[UserControl].((vm:GunlukRezervasyonlarViewModel)DataContext).GelmediCommand}" />
+                            <Button Content="İptal et" Classes="orta" Margin="0,0,8,8"
+                                    Command="{Binding $parent[UserControl].((vm:GunlukRezervasyonlarViewModel)DataContext).IptalEtCommand}" />
+                        </WrapPanel>
+                        <TextBlock Text="Müşteri geldiğinde masa, salon planından rezervasyonuyla açılır." Classes="ipucu"
+                                   TextWrapping="Wrap" IsVisible="{Binding BekleniyorMu, FallbackValue=False}" />
+                    </StackPanel>
+
+                    <!-- Yeni rezervasyon / değiştirme sihirbazı -->
+                    <Grid RowDefinitions="Auto,*,Auto" IsVisible="{Binding $parent[UserControl].((vm:GunlukRezervasyonlarViewModel)DataContext).SihirbazVar}" DataContext="{Binding Sihirbaz}" x:DataType="vm:RezervasyonSihirbazi">
+                        <StackPanel Spacing="2" Margin="0,0,0,12">
+                            <TextBlock Text="{Binding Baslik, FallbackValue=''}" Classes="kart-baslik" TextWrapping="Wrap" />
+                            <TextBlock Text="{Binding AdimMetni, FallbackValue=''}" Classes="ikincil" />
+                            <TextBlock Text="{Binding MusteriMetni, FallbackValue=''}" FontWeight="SemiBold" TextWrapping="Wrap"
+                                       IsVisible="{Binding !MusteriAdimi, FallbackValue=False}" />
+                        </StackPanel>
+
+                        <ScrollViewer Grid.Row="1">
+                            <Panel>
+                                <!-- 1. Müşteri -->
+                                <StackPanel Spacing="10" IsVisible="{Binding MusteriAdimi, FallbackValue=False}">
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <TextBox x:Name="MusteriAramaKutusu" Text="{Binding Aranan}" PlaceholderText="Ad, soyad ya da telefon">
+                                            <TextBox.KeyBindings>
+                                                <KeyBinding Gesture="Enter" Command="{Binding $parent[UserControl].((vm:GunlukRezervasyonlarViewModel)DataContext).MusteriAraCommand}" />
+                                            </TextBox.KeyBindings>
+                                        </TextBox>
+                                        <Button Grid.Column="1" Content="Ara" Classes="orta" Margin="8,0,0,0"
+                                                Command="{Binding $parent[UserControl].((vm:GunlukRezervasyonlarViewModel)DataContext).MusteriAraCommand}" />
+                                    </Grid>
+                                    <ItemsControl ItemsSource="{Binding Sonuclar}" IsVisible="{Binding !YeniMusteriMi}">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <StackPanel Spacing="6" />
+                                            </ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate x:DataType="rez:MusteriModeli">
+                                                <Button Classes="orta" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
+                                                        Command="{Binding $parent[UserControl].((vm:GunlukRezervasyonlarViewModel)DataContext).MusteriSecCommand}"
+                                                        CommandParameter="{Binding}">
+                                                    <StackPanel>
+                                                        <TextBlock Text="{Binding AdSoyad}" FontWeight="SemiBold" />
+                                                        <TextBlock Classes="ipucu">
+                                                            <Run Text="{Binding Telefon}" />
+                                                            <Run Text="{Binding GelmemeSayisi, StringFormat=' · {0} kez gelmedi'}" />
+                                                        </TextBlock>
+                                                    </StackPanel>
+                                                </Button>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                    <TextBlock Text="Bu aramayla müşteri bulunamadı." Classes="ikincil"
+                                               IsVisible="{Binding SonucYok}" />
+                                    <Button Content="Yeni müşteri ekle" Classes="orta" IsVisible="{Binding !YeniMusteriMi}"
+                                            Command="{Binding $parent[UserControl].((vm:GunlukRezervasyonlarViewModel)DataContext).YeniMusteriFormuCommand}" />
+                                    <StackPanel Spacing="10" IsVisible="{Binding YeniMusteriMi}">
+                                        <StackPanel>
+                                            <TextBlock Text="Ad" Classes="alan" />
+                                            <TextBox Text="{Binding YeniAd}" MaxLength="50" />
+                                        </StackPanel>
+                                        <StackPanel>
+                                            <TextBlock Text="Soyad" Classes="alan" />
+                                            <TextBox Text="{Binding YeniSoyad}" MaxLength="50" />
+                                        </StackPanel>
+                                        <StackPanel>
+                                            <TextBlock Text="Telefon" Classes="alan" />
+                                            <TextBox Text="{Binding YeniTelefon}" MaxLength="20" />
+                                        </StackPanel>
+                                        <Button Content="Müşteriyi ekle ve devam et" Classes="orta accent" HorizontalAlignment="Stretch"
+                                                Command="{Binding $parent[UserControl].((vm:GunlukRezervasyonlarViewModel)DataContext).YeniMusteriEkleCommand}" />
+                                    </StackPanel>
+                                </StackPanel>
+
+                                <!-- 2. Saat ve kişi -->
+                                <StackPanel Spacing="10" IsVisible="{Binding ZamanAdimi, FallbackValue=False}">
+                                    <Grid ColumnDefinitions="*,12,*">
+                                        <StackPanel>
+                                            <TextBlock Text="Gün" Classes="alan" />
+                                            <CalendarDatePicker SelectedDate="{Binding Gun}" HorizontalAlignment="Stretch" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2">
+                                            <TextBlock Text="Saat" Classes="alan" />
+                                            <TimePicker SelectedTime="{Binding Saat}" ClockIdentifier="24HourClock" MinuteIncrement="15"
+                                                        HorizontalAlignment="Stretch" MinWidth="0" />
+                                        </StackPanel>
+                                    </Grid>
+                                    <StackPanel>
+                                        <TextBlock Text="Süre (saat)" Classes="alan" />
+                                        <Grid ColumnDefinitions="*,Auto">
+                                            <NumericUpDown Value="{Binding SureSaat}" Minimum="0.5" Maximum="12" Increment="0.5" FormatString="0.#" />
+                                            <ItemsControl Grid.Column="1" ItemsSource="{Binding HazirSureler}" Margin="8,0,0,0">
+                                                <ItemsControl.ItemsPanel>
+                                                    <ItemsPanelTemplate>
+                                                        <StackPanel Orientation="Horizontal" Spacing="4" />
+                                                    </ItemsPanelTemplate>
+                                                </ItemsControl.ItemsPanel>
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate x:DataType="sys:Decimal">
+                                                        <Button Classes="orta" Padding="8,6" Content="{Binding StringFormat='{}{0:0.#}'}"
+                                                                Command="{Binding $parent[UserControl].((vm:GunlukRezervasyonlarViewModel)DataContext).SureSecCommand}"
+                                                                CommandParameter="{Binding}" />
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                        </Grid>
+                                    </StackPanel>
+                                    <StackPanel>
+                                        <TextBlock Text="Kişi sayısı" Classes="alan" />
+                                        <NumericUpDown Value="{Binding KisiSayisi}" Minimum="1" Maximum="50" Increment="1" FormatString="0" />
+                                    </StackPanel>
+                                    <StackPanel>
+                                        <TextBlock Text="Not (isteğe bağlı)" Classes="alan" />
+                                        <TextBox Text="{Binding Not}" MaxLength="250" PlaceholderText="ör. doğum günü, bebek sandalyesi" />
+                                    </StackPanel>
+                                    <Button Content="Uygun masaları göster" Classes="orta accent" HorizontalAlignment="Stretch"
+                                            Command="{Binding $parent[UserControl].((vm:GunlukRezervasyonlarViewModel)DataContext).UygunMasalariBulCommand}" />
+                                </StackPanel>
+
+                                <!-- 3. Masa -->
+                                <StackPanel Spacing="8" IsVisible="{Binding MasaAdimi, FallbackValue=False}">
+                                    <TextBlock Text="{Binding ZamanMetni, FallbackValue=''}" FontWeight="SemiBold" />
+                                    <TextBlock Text="Bu saatte uygun masa yok. Saati ya da kişi sayısını değiştirin." Classes="ikincil"
+                                               TextWrapping="Wrap" IsVisible="{Binding MasaYok, FallbackValue=False}" />
+                                    <TextBlock Text="En küçük uygun masa önce; büyük masalar kalabalık gruplara kalır." Classes="ipucu"
+                                               TextWrapping="Wrap" IsVisible="{Binding !MasaYok, FallbackValue=False}" />
+                                    <ItemsControl ItemsSource="{Binding UygunMasalar}">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <StackPanel Spacing="6" />
+                                            </ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate x:DataType="rez:UygunMasa">
+                                                <Button Classes="orta" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                                                        Command="{Binding $parent[UserControl].((vm:GunlukRezervasyonlarViewModel)DataContext).MasaSecCommand}"
+                                                        CommandParameter="{Binding}">
+                                                    <Grid ColumnDefinitions="*,Auto">
+                                                        <TextBlock Text="{Binding MasaAdi}" FontWeight="SemiBold" />
+                                                        <TextBlock Grid.Column="1" Classes="ipucu">
+                                                            <Run Text="{Binding BolgeAdi}" />
+                                                            <Run Text="{Binding Kapasite, StringFormat=' · {0} kişilik'}" />
+                                                        </TextBlock>
+                                                    </Grid>
+                                                </Button>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </Panel>
+                        </ScrollViewer>
+
+                        <Grid Grid.Row="2" ColumnDefinitions="Auto,*,Auto" Margin="0,14,0,0">
+                            <Button Content="‹ Geri" Classes="orta" IsVisible="{Binding !MusteriAdimi, FallbackValue=False}"
+                                    Command="{Binding $parent[UserControl].((vm:GunlukRezervasyonlarViewModel)DataContext).GeriAdimCommand}" />
+                            <Button Grid.Column="2" Content="Vazgeç" Classes="orta"
+                                    Command="{Binding $parent[UserControl].((vm:GunlukRezervasyonlarViewModel)DataContext).SihirbaziKapatCommand}" />
+                        </Grid>
+                    </Grid>
+                </Panel>
+            </Border>
+        </Grid>
+    </Grid>
+
+</UserControl>

@@ -1,0 +1,61 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:RestoranOtomasyonu.Desktop.ViewModels.Yonetim"
+             xmlns:kart="using:RestoranOtomasyonu.Desktop.ViewModels.Kartlar"
+             x:Class="RestoranOtomasyonu.Desktop.Views.Yonetim.IslemGunluguView"
+             x:DataType="vm:IslemGunluguViewModel">
+
+    <Grid RowDefinitions="Auto,Auto,Auto,*" Margin="20,16">
+        <StackPanel Orientation="Horizontal" Spacing="14">
+            <TextBlock Text="İşlem günlüğü" Classes="sayfa-baslik" VerticalAlignment="Center" />
+            <TextBlock Text="{Binding Ozet}" Classes="ikincil" VerticalAlignment="Center" />
+        </StackPanel>
+
+        <WrapPanel Grid.Row="1" Margin="0,12,0,0">
+            <StackPanel Margin="0,0,12,8">
+                <TextBlock Text="Başlangıç" Classes="alan" />
+                <CalendarDatePicker SelectedDate="{Binding IlkGun}" Width="150" />
+            </StackPanel>
+            <StackPanel Margin="0,0,12,8">
+                <TextBlock Text="Bitiş" Classes="alan" />
+                <CalendarDatePicker SelectedDate="{Binding SonGun}" Width="150" />
+            </StackPanel>
+            <StackPanel Margin="0,0,12,8">
+                <TextBlock Text="İşlem" Classes="alan" />
+                <ComboBox ItemsSource="{Binding Turler}" SelectedItem="{Binding Tur}" Width="220" />
+            </StackPanel>
+            <StackPanel Margin="0,0,12,8">
+                <TextBlock Text="Personel" Classes="alan" />
+                <ComboBox ItemsSource="{Binding Personeller}" SelectedItem="{Binding Personel}" Width="240" />
+            </StackPanel>
+            <Button Content="Listele" Classes="orta accent" VerticalAlignment="Bottom" Margin="0,0,0,8"
+                    Command="{Binding ListeleCommand}" ToolTip.Tip="{Binding AralikIpucu}" />
+        </WrapPanel>
+
+        <Border Grid.Row="2" Classes="kart hata" Margin="0,4,0,8" IsVisible="{Binding HataVar}">
+            <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Text="{Binding HataMesaji}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                <Button Grid.Column="1" Content="Kapat" Command="{Binding HatayiKapatCommand}" Margin="12,0,0,0" />
+            </Grid>
+        </Border>
+
+        <DataGrid Grid.Row="3" ItemsSource="{Binding Kayitlar}">
+            <DataGrid.Columns>
+                    <DataGridTextColumn Header="Zaman" Binding="{Binding Zaman}" Width="170" />
+                    <DataGridTextColumn Header="İşlem" Binding="{Binding Tur}" Width="190" />
+                    <DataGridTextColumn Header="Personel" Binding="{Binding Personel}" Width="220" />
+                <DataGridTemplateColumn Header="Açıklama" Width="*">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate x:DataType="vm:GunlukSatiri">
+                            <TextBlock Text="{Binding Aciklama}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"
+                                       Margin="12,0" ToolTip.Tip="{Binding Aciklama}" />
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+            </DataGrid.Columns>
+        </DataGrid>
+        <TextBlock Grid.Row="3" Text="Seçilen aralıkta kayıt yok." Classes="ikincil" IsVisible="{Binding ListeBos}"
+                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+    </Grid>
+
+</UserControl>

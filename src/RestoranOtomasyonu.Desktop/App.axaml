@@ -131,6 +131,7 @@
                 <ColorPaletteResources x:Key="Dark" Accent="#A8323F" RegionColor="#1B1517" ErrorText="#FF99A4" />
             </FluentTheme.Palettes>
         </FluentTheme>
+        <StyleInclude Source="avares://Avalonia.Controls.DataGrid/Themes/Fluent.xaml" />
 
         <!-- ================================================ Yazı -->
         <Style Selector="TextBlock.marka">
@@ -324,6 +325,43 @@
         <Style Selector="MenuFlyoutPresenter MenuItem">
             <Setter Property="MinHeight" Value="44" />
             <Setter Property="FontSize" Value="15" />
+        </Style>
+
+        <!-- Yönetim ekranlarının tabloları: salt okunur, tek satır seçilir, düzenleme sağdaki formda yapılır -->
+        <Style Selector="DataGrid">
+            <Setter Property="AutoGenerateColumns" Value="False" />
+            <Setter Property="IsReadOnly" Value="True" />
+            <Setter Property="SelectionMode" Value="Single" />
+            <Setter Property="CanUserResizeColumns" Value="True" />
+            <Setter Property="CanUserReorderColumns" Value="False" />
+            <Setter Property="GridLinesVisibility" Value="Horizontal" />
+            <Setter Property="HeadersVisibility" Value="Column" />
+            <Setter Property="RowHeight" Value="40" />
+            <Setter Property="Background" Value="{DynamicResource KartArkaPlani}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource KartKenari}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="10" />
+            <Setter Property="HorizontalGridLinesBrush" Value="{DynamicResource KartKenari}" />
+        </Style>
+
+        <!-- Sağdaki formda alan başlığı -->
+        <Style Selector="TextBlock.alan">
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Margin" Value="0,0,0,4" />
+            <Setter Property="Foreground" Value="{DynamicResource IkincilYazi}" />
+        </Style>
+
+        <!-- Sekme gibi davranan seçim düğmeleri (iptal edilebilir sekme geçişi için) -->
+        <Style Selector="Button.sekme">
+            <Setter Property="MinHeight" Value="40" />
+            <Setter Property="Padding" Value="16,6" />
+            <Setter Property="Margin" Value="0,0,8,0" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="FontSize" Value="15" />
+        </Style>
+        <Style Selector="Button.sekme.secili /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource MenuSeciliArkaPlani}" />
+            <Setter Property="Foreground" Value="{DynamicResource MenuSeciliYazi}" />
         </Style>
 
         <!-- Pencerenin üstünde açılan kartlar -->
