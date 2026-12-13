@@ -44,7 +44,7 @@
                                TextWrapping="Wrap" TextAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding FormYok}" />
                     <Grid RowDefinitions="*,Auto" IsVisible="{Binding FormVar}">
                         <ScrollViewer>
-                            <StackPanel Spacing="12" DataContext="{Binding Form}" x:DataType="vm:PersonelFormu">
+                            <StackPanel Spacing="12" Margin="0,0,14,0" DataContext="{Binding Form}" x:DataType="vm:PersonelFormu">
                                 <StackPanel>
                                     <TextBlock Text="{Binding Baslik}" Classes="kart-baslik" TextWrapping="Wrap" />
                                     <TextBlock Text="{Binding DurumMetni}" Classes="ikincil" TextWrapping="Wrap" />

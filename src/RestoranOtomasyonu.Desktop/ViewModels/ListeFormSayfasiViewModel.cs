@@ -83,6 +83,25 @@ public abstract partial class ListeFormSayfasiViewModel<TModel, TForm>(SayfaBagl
         FormuAc(SeciliSatir);
     }
 
+    /// <summary>
+    /// Yalnızca tabloyu yeniler; açık form (ve içindeki kaydedilmemiş yazılar) olduğu gibi kalır.
+    /// Formun dışında anında kaydedilen değişikliklerden (ör. fiyat, reçete) sonra kullanılır.
+    /// </summary>
+    protected async Task ListeyiYenileAsync()
+    {
+        var liste = await GetirAsync();
+        if (liste is null)
+        {
+            return;
+        }
+
+        var seciliId = SeciliSatir is { } secili ? Kimlik(secili) : (int?)null;
+        _secimKodla = true;
+        Satirlar = liste;
+        SeciliSatir = seciliId is null ? null : liste.FirstOrDefault(s => Kimlik(s) == seciliId);
+        _secimKodla = false;
+    }
+
     partial void OnSeciliSatirChanged(TModel? oldValue, TModel? newValue)
     {
         if (!_secimKodla)

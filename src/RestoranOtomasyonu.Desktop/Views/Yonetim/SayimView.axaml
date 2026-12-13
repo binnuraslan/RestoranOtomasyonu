@@ -1,0 +1,66 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:RestoranOtomasyonu.Desktop.ViewModels.Yonetim"
+             xmlns:altyapi="using:RestoranOtomasyonu.Desktop.Altyapi"
+             x:Class="RestoranOtomasyonu.Desktop.Views.Yonetim.SayimView"
+             x:DataType="vm:SayimViewModel">
+
+    <UserControl.Styles>
+        <Style Selector="TextBlock.farkli">
+            <Setter Property="Foreground" Value="{DynamicResource BordoYazi}" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <Style Selector="TextBlock.hatali">
+            <Setter Property="Foreground" Value="{StaticResource HataRengi}" />
+        </Style>
+    </UserControl.Styles>
+
+    <Grid RowDefinitions="Auto,Auto,*,Auto" Margin="20,16">
+        <Grid ColumnDefinitions="*,Auto">
+            <StackPanel>
+                <TextBlock Text="Sayımda bulduğunuz miktarı yazın; boş bırakılan malzemeler sayılmamış sayılır." Classes="ikincil" />
+                <TextBlock Text="{Binding Ozet}" FontWeight="SemiBold" />
+            </StackPanel>
+            <Button Grid.Column="1" Content="Temizle ve yenile" Classes="orta" Command="{Binding TemizleCommand}" />
+        </Grid>
+
+        <Border Grid.Row="1" Classes="kart hata" Margin="0,12,0,0" IsVisible="{Binding HataVar}">
+            <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Text="{Binding HataMesaji}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                <Button Grid.Column="1" Content="Kapat" Command="{Binding HatayiKapatCommand}" Margin="12,0,0,0" />
+            </Grid>
+        </Border>
+
+        <DataGrid Grid.Row="2" ItemsSource="{Binding Satirlar}" Margin="0,12,0,0">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Malzeme" Binding="{Binding Ad}" Width="2*" />
+                <DataGridTextColumn Header="Sistemde" Binding="{Binding Sistemde}" Width="*" />
+                <DataGridTemplateColumn Header="Sayılan" Width="170">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate x:DataType="vm:SayimGirdisi">
+                            <Grid ColumnDefinitions="*,Auto" Margin="6,3">
+                                <TextBox Text="{Binding SayilanMetni}" MaxLength="12" MinHeight="32" Padding="8,4"
+                                         VerticalContentAlignment="Center" AutomationProperties.Name="{Binding Ad}" />
+                                <TextBlock Grid.Column="1" Text="{Binding Birim}" Classes="ipucu" VerticalAlignment="Center" Margin="6,0,0,0" />
+                            </Grid>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+                <DataGridTemplateColumn Header="Fark" Width="*">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate x:DataType="vm:SayimGirdisi">
+                            <TextBlock Text="{Binding FarkMetni}" VerticalAlignment="Center" Margin="12,0"
+                                       Classes.farkli="{Binding FarkliMi}" Classes.hatali="{Binding HataliMi}" />
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <Grid Grid.Row="3" ColumnDefinitions="*,Auto" Margin="0,12,0,0">
+            <TextBox Text="{Binding Aciklama}" MaxLength="250" PlaceholderText="Açıklama (isteğe bağlı, ör. ay sonu sayımı)" />
+            <Button Grid.Column="1" Content="Sayımı kaydet" Classes="orta accent" Margin="12,0,0,0" Command="{Binding KaydetCommand}" />
+        </Grid>
+    </Grid>
+
+</UserControl>

@@ -1,0 +1,23 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:RestoranOtomasyonu.Desktop.ViewModels.Kartlar"
+             x:Class="RestoranOtomasyonu.Desktop.Views.Kartlar.FiyatKartiView"
+             x:DataType="vm:FiyatKartiViewModel">
+
+    <Border Classes="kaplama-karti">
+        <StackPanel Spacing="12">
+            <TextBlock Text="{Binding Baslik}" Classes="kart-baslik" TextWrapping="Wrap" />
+            <TextBlock Text="{Binding EskiFiyatMetni}" Classes="ikincil" />
+            <StackPanel>
+                <TextBlock Text="Yeni fiyat (TL)" Classes="alan" />
+                <TextBox x:Name="FiyatKutusu" Classes="dokunmatik" Text="{Binding YeniFiyatMetni}" MaxLength="12" />
+            </StackPanel>
+            <TextBlock Text="{Binding SonucMetni}" FontWeight="SemiBold" TextWrapping="Wrap" />
+            <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+                <Button Content="Vazgeç" Classes="dokunmatik" IsCancel="True" Command="{Binding VazgecCommand}" />
+                <Button Content="Fiyatı değiştir" Classes="accent dokunmatik" IsDefault="True" Command="{Binding KaydetCommand}" />
+            </StackPanel>
+        </StackPanel>
+    </Border>
+
+</UserControl>

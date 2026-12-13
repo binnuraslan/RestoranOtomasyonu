@@ -1,0 +1,154 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:RestoranOtomasyonu.Desktop.ViewModels.Yonetim"
+             xmlns:altyapi="using:RestoranOtomasyonu.Desktop.Altyapi"
+             x:Class="RestoranOtomasyonu.Desktop.Views.Yonetim.UrunlerView"
+             x:DataType="vm:UrunlerViewModel"
+             xmlns:menu="using:RestoranOtomasyonu.Business.Menu">
+    <Grid RowDefinitions="Auto,Auto,*" Margin="20,16">
+        <Grid ColumnDefinitions="*,Auto">
+            <ComboBox ItemsSource="{Binding KategoriSuzgeci}" SelectedItem="{Binding SeciliKategori}" Width="220"
+                      DisplayMemberBinding="{Binding Baslik}" />
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+                <Button Content="Yenile" Classes="orta" Command="{Binding YenileCommand}" />
+                <Button Content="Yeni ürün" Classes="orta accent" Command="{Binding YeniCommand}" />
+            </StackPanel>
+        </Grid>
+
+        <Border Grid.Row="1" Classes="kart hata" Margin="0,12,0,0" IsVisible="{Binding HataVar}">
+            <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Text="{Binding HataMesaji}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                <Button Grid.Column="1" Content="Kapat" Command="{Binding HatayiKapatCommand}" Margin="12,0,0,0" />
+            </Grid>
+        </Border>
+
+        <Grid Grid.Row="2" ColumnDefinitions="*,380" Margin="0,12,0,0">
+            <DataGrid x:Name="Tablo" ItemsSource="{Binding Satirlar}" SelectedItem="{Binding SeciliSatir}">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="Ürün" Binding="{Binding Ad}" Width="2*" />
+                    <DataGridTextColumn Header="Kategori" Binding="{Binding Kategori}" Width="1.2*" />
+                    <DataGridTextColumn Header="Fiyat" Binding="{Binding Fiyat}" Width="95" />
+                    <DataGridTextColumn Header="Satış" Binding="{Binding Satis}" Width="88" />
+                    <DataGridTextColumn Header="Reçete" Binding="{Binding Recete}" Width="70" />
+                    <DataGridTextColumn Header="Alerjenler" Binding="{Binding Alerjenler}" Width="*" />
+                </DataGrid.Columns>
+            </DataGrid>
+            <TextBlock Text="Kayıt yok." Classes="ikincil" IsVisible="{Binding ListeBos}"
+                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+
+            <Border Grid.Column="1" Classes="kart" Margin="16,0,0,0" Padding="18">
+                <Panel>
+                    <TextBlock Text="Düzenlemek için soldan bir kayıt seçin ya da yeni kayıt ekleyin." Classes="ikincil"
+                               TextWrapping="Wrap" TextAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding FormYok}" />
+                    <Grid RowDefinitions="*,Auto" IsVisible="{Binding FormVar}">
+                        <ScrollViewer>
+                            <StackPanel Spacing="12" Margin="0,0,14,0" DataContext="{Binding Form}" x:DataType="vm:UrunFormu">
+                                <StackPanel>
+                                    <TextBlock Text="{Binding Baslik}" Classes="kart-baslik" TextWrapping="Wrap" />
+                                </StackPanel>
+                                <StackPanel>
+                                    <TextBlock Text="Ad" Classes="alan" />
+                                    <TextBox Text="{Binding Ad}" MaxLength="100" />
+                                </StackPanel>
+                                <StackPanel>
+                                    <TextBlock Text="Kategori" Classes="alan" />
+                                    <ComboBox ItemsSource="{Binding Kategoriler}" SelectedItem="{Binding Kategori}" HorizontalAlignment="Stretch" DisplayMemberBinding="{Binding Baslik}" />
+                                </StackPanel>
+                                <StackPanel>
+                                    <TextBlock Text="Hazırlama süresi (dakika)" Classes="alan" />
+                                    <NumericUpDown Value="{Binding HazirlamaSuresi}" Minimum="1" Maximum="240" Increment="1" FormatString="0" ParsingNumberStyle="Integer" />
+                                </StackPanel>
+                                <StackPanel>
+                                    <TextBlock Text="Açıklama (isteğe bağlı)" Classes="alan" />
+                                    <TextBox Text="{Binding Aciklama}" MaxLength="500" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="56" />
+                                </StackPanel>
+                                <StackPanel IsVisible="{Binding YeniMi}">
+                                    <TextBlock Text="Fiyat (TL)" Classes="alan" />
+                                    <TextBox Text="{Binding FiyatMetni}" MaxLength="12" PlaceholderText="ör. 350 ya da 349,90" />
+                                </StackPanel>
+                                <WrapPanel IsVisible="{Binding DuzenlemeMi}" Margin="0,6,0,0">
+                                    <Button Content="Menüden kaldır" Classes="orta" Margin="0,0,8,8"
+                                            Command="{Binding $parent[UserControl].((vm:UrunlerViewModel)DataContext).SilCommand}" />
+                                </WrapPanel>
+                                <StackPanel IsVisible="{Binding DuzenlemeMi}" Spacing="12">
+                                    <Border Height="1" Background="{DynamicResource KartKenari}" />
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <StackPanel>
+                                            <TextBlock Text="Fiyat" Classes="alan" />
+                                            <TextBlock Text="{Binding FiyatGosterimi}" FontSize="20" FontWeight="SemiBold" Foreground="{DynamicResource BordoYazi}" />
+                                        </StackPanel>
+                                        <Button Grid.Column="1" Content="Fiyatı değiştir" Classes="orta" VerticalAlignment="Bottom"
+                                                Command="{Binding $parent[UserControl].((vm:UrunlerViewModel)DataContext).FiyatDegistirCommand}" />
+                                    </Grid>
+                                    <ItemsControl ItemsSource="{Binding FiyatGecmisi}" IsVisible="{Binding FiyatGecmisiVar}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate x:DataType="x:String">
+                                                <TextBlock Text="{Binding}" Classes="ipucu" />
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <TextBlock Text="{Binding SatisMetni}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                                        <Button Grid.Column="1" Content="{Binding SatisDugmesi}" Classes="orta" Margin="8,0,0,0"
+                                                Command="{Binding $parent[UserControl].((vm:UrunlerViewModel)DataContext).SatisDurumuDegistirCommand}" />
+                                    </Grid>
+
+                                    <Border Height="1" Background="{DynamicResource KartKenari}" />
+                                    <TextBlock Text="Reçete (bir porsiyon)" Classes="kart-baslik" FontSize="16" />
+                                    <TextBlock Text="Reçetesiz ürün stoktan düşülmez (ör. hazır içecek eklenmediyse)." Classes="ipucu"
+                                               TextWrapping="Wrap" IsVisible="{Binding ReceteYok}" />
+                                    <ItemsControl ItemsSource="{Binding Detay.Recete, FallbackValue={x:Null}}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate x:DataType="menu:ReceteSatiri">
+                                                <Grid ColumnDefinitions="*,Auto,Auto,Auto" Margin="0,2">
+                                                    <TextBlock Text="{Binding MalzemeAdi}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                                    <TextBlock Grid.Column="1" Text="{Binding MiktarMetni}" VerticalAlignment="Center" Margin="8,0" />
+                                                    <Button Grid.Column="2" Content="Düzenle" Classes="orta" Padding="8,4" MinHeight="32"
+                                                            Command="{Binding $parent[UserControl].((vm:UrunlerViewModel)DataContext).ReceteSatiriDuzenleCommand}" CommandParameter="{Binding}" />
+                                                    <Button Grid.Column="3" Content="Çıkar" Classes="orta" Padding="8,4" MinHeight="32" Margin="6,0,0,0"
+                                                            Command="{Binding $parent[UserControl].((vm:UrunlerViewModel)DataContext).RecetedenCikarCommand}" CommandParameter="{Binding}" />
+                                                </Grid>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                    <Grid ColumnDefinitions="*,8,110" RowDefinitions="Auto,Auto">
+                                        <TextBlock Text="Malzeme" Classes="alan" />
+                                        <TextBlock Grid.Column="2" Text="{Binding MiktarEtiketi}" Classes="alan" />
+                                        <ComboBox Grid.Row="1" ItemsSource="{Binding Malzemeler}" SelectedItem="{Binding EklenecekMalzeme}"
+                                                  HorizontalAlignment="Stretch" DisplayMemberBinding="{Binding Ad}" PlaceholderText="Malzeme seçin" />
+                                        <NumericUpDown Grid.Row="1" Grid.Column="2" Value="{Binding EklenecekMiktar}" Minimum="0.01" Maximum="100000"
+                                                       Increment="10" FormatString="0.##" ShowButtonSpinner="False" />
+                                    </Grid>
+                                    <Button Content="Reçeteye ekle / güncelle" Classes="orta" HorizontalAlignment="Stretch"
+                                            Command="{Binding $parent[UserControl].((vm:UrunlerViewModel)DataContext).ReceteyeEkleCommand}" />
+
+                                    <Border Height="1" Background="{DynamicResource KartKenari}" />
+                                    <TextBlock Text="Alerjenler" Classes="kart-baslik" FontSize="16" />
+                                    <ItemsControl ItemsSource="{Binding Alerjenler}">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <WrapPanel />
+                                            </ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate x:DataType="vm:AlerjenSecimi">
+                                                <CheckBox Content="{Binding Alerjen.Ad}" IsChecked="{Binding SeciliMi}" Margin="0,0,14,0"
+                                                          Command="{Binding $parent[UserControl].((vm:UrunlerViewModel)DataContext).AlerjenDegistiCommand}" />
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </StackPanel>
+                        </ScrollViewer>
+                        <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" Margin="0,14,0,0">
+                            <Button Content="Vazgeç" Classes="orta" Command="{Binding GeriAlCommand}" />
+                            <Button Content="Kaydet" Classes="orta accent" Command="{Binding KaydetCommand}" />
+                        </StackPanel>
+                    </Grid>
+                </Panel>
+            </Border>
+        </Grid>
+    </Grid>
+
+</UserControl>

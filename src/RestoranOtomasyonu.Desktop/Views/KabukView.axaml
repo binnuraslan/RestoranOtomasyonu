@@ -34,9 +34,18 @@
                 <ItemsControl ItemsSource="{Binding MenuDugmeleri}">
                     <ItemsControl.ItemTemplate>
                         <DataTemplate x:DataType="vm:MenuDugmesi">
-                            <Button Classes="sol-menu" Classes.secili="{Binding SeciliMi}" Content="{Binding Baslik}"
+                            <Button Classes="sol-menu" Classes.secili="{Binding SeciliMi}"
                                     Command="{Binding $parent[UserControl].((vm:KabukViewModel)DataContext).BolumSecCommand}"
-                                    CommandParameter="{Binding}" />
+                                    CommandParameter="{Binding}">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Text="{Binding Baslik}" VerticalAlignment="Center" />
+                                    <!-- Kritik stok sayısı -->
+                                    <Border Grid.Column="1" Classes="rozet" IsVisible="{Binding RozetVar}"
+                                            ToolTip.Tip="Kritik seviyenin altındaki malzeme sayısı">
+                                        <TextBlock Text="{Binding Rozet}" FontSize="12" FontWeight="SemiBold" />
+                                    </Border>
+                                </Grid>
+                            </Button>
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
