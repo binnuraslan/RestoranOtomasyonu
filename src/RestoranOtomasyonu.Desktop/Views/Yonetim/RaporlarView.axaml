@@ -1,0 +1,247 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:RestoranOtomasyonu.Desktop.ViewModels.Yonetim"
+             xmlns:rapor="using:RestoranOtomasyonu.Business.Raporlar"
+             xmlns:lvc="using:LiveChartsCore.SkiaSharpView.Avalonia"
+             x:Class="RestoranOtomasyonu.Desktop.Views.Yonetim.RaporlarView"
+             x:DataType="vm:RaporlarViewModel">
+
+    <UserControl.Styles>
+        <Style Selector="Border.gosterge">
+            <Setter Property="Width" Value="190" />
+            <Setter Property="Margin" Value="0,0,12,12" />
+            <Setter Property="Padding" Value="16,12" />
+        </Style>
+        <Style Selector="TextBlock.bolum-baslik">
+            <Setter Property="FontSize" Value="16" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Margin" Value="0,0,0,8" />
+        </Style>
+        <Style Selector="DataGridRow.kritik">
+            <Setter Property="Foreground" Value="{DynamicResource BordoYazi}" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+    </UserControl.Styles>
+
+    <Grid RowDefinitions="Auto,Auto,Auto,*" Margin="20,16">
+        <!-- Başlık, tarih aralığı ve hazır aralıklar -->
+        <WrapPanel>
+            <TextBlock Text="Raporlar" Classes="sayfa-baslik" VerticalAlignment="Center" Margin="0,0,18,8" />
+            <CalendarDatePicker SelectedDate="{Binding IlkGun}" Width="140" Margin="0,0,6,8" VerticalAlignment="Center" />
+            <TextBlock Text="–" VerticalAlignment="Center" Margin="0,0,6,8" />
+            <CalendarDatePicker SelectedDate="{Binding SonGun}" Width="140" Margin="0,0,12,8" VerticalAlignment="Center" />
+            <Button Content="Bugün" Classes="orta" Margin="0,0,6,8" Command="{Binding AraligiSecCommand}" CommandParameter="0" />
+            <Button Content="Son 7 gün" Classes="orta" Margin="0,0,6,8" Command="{Binding AraligiSecCommand}" CommandParameter="7" />
+            <Button Content="Bu ay" Classes="orta" Margin="0,0,6,8" Command="{Binding AraligiSecCommand}" CommandParameter="ay" />
+            <Button Content="Son 30 gün" Classes="orta" Margin="0,0,6,8" Command="{Binding AraligiSecCommand}" CommandParameter="30" />
+            <Button Content="Son 90 gün" Classes="orta" Margin="0,0,12,8" Command="{Binding AraligiSecCommand}" CommandParameter="90" />
+            <Button Content="Göster" Classes="orta accent" Margin="0,0,0,8" Command="{Binding GosterCommand}" />
+        </WrapPanel>
+
+        <Border Grid.Row="1" Classes="kart hata" Margin="0,4,0,8" IsVisible="{Binding HataVar}">
+            <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Text="{Binding HataMesaji}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                <Button Grid.Column="1" Content="Kapat" Command="{Binding HatayiKapatCommand}" Margin="12,0,0,0" />
+            </Grid>
+        </Border>
+
+        <!-- Bölümler -->
+        <Grid Grid.Row="2" ColumnDefinitions="*,Auto" Margin="0,4,0,12">
+            <StackPanel Orientation="Horizontal">
+                <Button Content="Satış özeti" Classes="sekme" Classes.secili="{Binding SatisGorunur}"
+                        Command="{Binding BolumSecCommand}" CommandParameter="{x:Static vm:RaporBolumu.Satis}" />
+                <Button Content="Ürünler" Classes="sekme" Classes.secili="{Binding UrunlerGorunur}"
+                        Command="{Binding BolumSecCommand}" CommandParameter="{x:Static vm:RaporBolumu.Urunler}" />
+                <Button Content="Personel" Classes="sekme" Classes.secili="{Binding PersonelGorunur}"
+                        Command="{Binding BolumSecCommand}" CommandParameter="{x:Static vm:RaporBolumu.Personel}" />
+                <Button Content="Yoğunluk ve stok" Classes="sekme" Classes.secili="{Binding YogunlukGorunur}"
+                        Command="{Binding BolumSecCommand}" CommandParameter="{x:Static vm:RaporBolumu.YogunlukVeStok}" />
+            </StackPanel>
+            <TextBlock Grid.Column="1" Text="{Binding AralikMetni}" Classes="ikincil" VerticalAlignment="Center" />
+        </Grid>
+
+        <Panel Grid.Row="3" IsVisible="{Binding RaporVar}">
+            <!-- ===================== Satış özeti ===================== -->
+            <Grid RowDefinitions="Auto,240,*" IsVisible="{Binding SatisGorunur}">
+                <ItemsControl ItemsSource="{Binding Gostergeler}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <WrapPanel />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:GostergeKarti">
+                            <Border Classes="kart gosterge">
+                                <StackPanel Spacing="2">
+                                    <TextBlock Text="{Binding Baslik}" Classes="ikincil" FontSize="13" />
+                                    <TextBlock Text="{Binding Deger}" FontSize="20" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"
+                                               ToolTip.Tip="{Binding Deger}" />
+                                    <TextBlock Text="{Binding Ayrinti}" Classes="ipucu" IsVisible="{Binding AyrintiVar}" />
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <Border Grid.Row="1" Classes="kart" Padding="8">
+                    <lvc:CartesianChart Series="{Binding CiroSerisi}" XAxes="{Binding GunEkseni}" YAxes="{Binding TutarEkseni}"
+                                        TooltipPosition="Top" ZoomMode="None" />
+                </Border>
+                <DataGrid Grid.Row="2" Margin="0,12,0,0" ItemsSource="{Binding Satis.Gunler, FallbackValue={x:Null}}">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Gün" Binding="{Binding Gun, StringFormat='{}{0:dd.MM.yyyy ddd}'}" Width="1.3*" />
+                        <DataGridTextColumn Header="Hesap" Binding="{Binding SiparisSayisi}" Width="*" />
+                        <DataGridTextColumn Header="Ciro" Binding="{Binding Ciro}" Width="*" />
+                        <DataGridTextColumn Header="Ortalama" Binding="{Binding OrtalamaAdisyon}" Width="*" />
+                        <DataGridTextColumn Header="Nakit" Binding="{Binding Nakit}" Width="*" />
+                        <DataGridTextColumn Header="Kart" Binding="{Binding Kart}" Width="*" />
+                        <DataGridTextColumn Header="İndirim" Binding="{Binding Indirim}" Width="*" />
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Grid>
+
+            <!-- ===================== Ürünler ===================== -->
+            <Grid ColumnDefinitions="*,16,360" IsVisible="{Binding UrunlerGorunur}">
+                <Grid RowDefinitions="Auto,*">
+                    <TextBlock Classes="bolum-baslik">
+                        <Run Text="Ürün satışları · " /><Run Text="{Binding Urunler.ToplamTutar, FallbackValue=''}" />
+                        <Run Text=" (indirim öncesi)" FontWeight="Normal" FontSize="13" />
+                    </TextBlock>
+                    <DataGrid Grid.Row="1" ItemsSource="{Binding Urunler.Urunler, FallbackValue={x:Null}}">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Ürün" Binding="{Binding UrunAdi}" Width="1.6*" />
+                            <DataGridTextColumn Header="Kategori" Binding="{Binding KategoriAdi}" Width="1.3*" />
+                            <DataGridTextColumn Header="Adet" Binding="{Binding Adet}" Width="80" />
+                            <DataGridTextColumn Header="Tutar" Binding="{Binding Tutar}" Width="130" />
+                            <DataGridTextColumn Header="Pay" Binding="{Binding Pay, StringFormat='%{0:0.#}'}" Width="70" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Grid>
+                <Grid Grid.Column="2" RowDefinitions="Auto,Auto,Auto,*">
+                    <TextBlock Text="Kategori payı" Classes="bolum-baslik" />
+                    <Border Grid.Row="1" Classes="kart" Padding="12">
+                        <StackPanel Spacing="10">
+                            <lvc:PieChart Height="170" Series="{Binding KategoriDilimleri}" LegendPosition="Hidden" InitialRotation="-90" />
+                            <ItemsControl ItemsSource="{Binding KategoriAciklamalari}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:GrafikAciklamasi">
+                                        <Grid ColumnDefinitions="Auto,*,Auto" Margin="0,2">
+                                            <Ellipse Width="10" Height="10" Fill="{Binding Renk}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                            <TextBlock Grid.Column="1" Text="{Binding Ad}" FontSize="13" TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Grid.Column="2" Text="{Binding Deger}" Classes="ikincil" FontSize="13" Margin="8,0,0,0" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+                    <TextBlock Grid.Row="2" Text="En az satanlar" Classes="bolum-baslik" Margin="0,14,0,8" />
+                    <Border Grid.Row="3" Classes="kart" Padding="14,8">
+                        <ScrollViewer>
+                            <ItemsControl ItemsSource="{Binding Urunler.AzSatanlar, FallbackValue={x:Null}}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="rapor:UrunSatisi">
+                                        <Grid ColumnDefinitions="*,Auto" Margin="0,3,12,3">
+                                            <TextBlock Text="{Binding UrunAdi}" TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Grid.Column="1" Text="{Binding Adet, StringFormat='{}{0} adet'}" Classes="ikincil" Margin="8,0,0,0" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </Border>
+                </Grid>
+            </Grid>
+
+            <!-- ===================== Personel ===================== -->
+            <Grid RowDefinitions="Auto,240,*" IsVisible="{Binding PersonelGorunur}">
+                <TextBlock Text="Garsonların cirosu (masayı açan garsona yazılır)" Classes="bolum-baslik" />
+                <Border Grid.Row="1" Classes="kart" Padding="8">
+                    <lvc:CartesianChart Series="{Binding PersonelSerisi}" XAxes="{Binding PersonelEkseni}" YAxes="{Binding TutarEkseni}"
+                                        TooltipPosition="Top" ZoomMode="None" />
+                </Border>
+                <DataGrid Grid.Row="2" Margin="0,12,0,0" ItemsSource="{Binding Personel}">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Garson" Binding="{Binding GarsonAdi}" Width="1.5*" />
+                        <DataGridTextColumn Header="Hesap" Binding="{Binding SiparisSayisi}" Width="*" />
+                        <DataGridTextColumn Header="Ciro" Binding="{Binding Ciro}" Width="1.4*" />
+                        <DataGridTextColumn Header="Ortalama" Binding="{Binding OrtalamaAdisyon}" Width="*" />
+                        <DataGridTextColumn Header="Misafir" Binding="{Binding KisiSayisi}" Width="*" />
+                        <DataGridTextColumn Header="İndirimli" Binding="{Binding IndirimliSiparisSayisi}" Width="*" />
+                        <DataGridTextColumn Header="İndirim" Binding="{Binding IndirimToplami}" Width="*" />
+                        <DataGridTextColumn Header="İptal kalem" Binding="{Binding IptalKalemSayisi}" Width="*" />
+                        <DataGridTextColumn Header="İptal sipariş" Binding="{Binding IptalSiparisSayisi}" Width="*" />
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Grid>
+
+            <!-- ===================== Yoğunluk ve stok ===================== -->
+            <Grid RowDefinitions="Auto,Auto,Auto,*" IsVisible="{Binding YogunlukGorunur}">
+                <TextBlock Text="Masa açılışları: haftanın günü × saat" Classes="bolum-baslik" />
+                <Border Grid.Row="1" Classes="kart" Padding="12">
+                    <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                        <StackPanel Spacing="3">
+                            <StackPanel Orientation="Horizontal" Spacing="3">
+                                <TextBlock Width="90" />
+                                <ItemsControl ItemsSource="{Binding YogunlukSaatleri}">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <StackPanel Orientation="Horizontal" Spacing="3" />
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="x:String">
+                                            <TextBlock Text="{Binding}" Width="40" TextAlignment="Center" Classes="ipucu" />
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                            <ItemsControl ItemsSource="{Binding Yogunluk}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <StackPanel Spacing="3" />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:YogunlukSatiri">
+                                        <StackPanel Orientation="Horizontal" Spacing="3">
+                                            <TextBlock Text="{Binding Gun}" Width="90" VerticalAlignment="Center" FontSize="13" />
+                                            <ItemsControl ItemsSource="{Binding Hucreler}">
+                                                <ItemsControl.ItemsPanel>
+                                                    <ItemsPanelTemplate>
+                                                        <StackPanel Orientation="Horizontal" Spacing="3" />
+                                                    </ItemsPanelTemplate>
+                                                </ItemsControl.ItemsPanel>
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate x:DataType="vm:YogunlukHucresi">
+                                                        <Border Width="40" Height="28" CornerRadius="4" Background="{Binding Arkaplan}"
+                                                                BorderBrush="{DynamicResource KartKenari}" BorderThickness="1" ToolTip.Tip="{Binding Ipucu}">
+                                                            <TextBlock Text="{Binding Metin}" Foreground="{Binding Yazi}" FontSize="12"
+                                                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                                        </Border>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Border>
+                <TextBlock Grid.Row="2" Text="Stok hareketleri (seçilen günlerde)" Classes="bolum-baslik" Margin="0,14,0,8" />
+                <DataGrid x:Name="StokTablosu" Grid.Row="3" ItemsSource="{Binding Stok}">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Malzeme" Binding="{Binding MalzemeAdi}" Width="1.6*" />
+                        <DataGridTextColumn Header="Giriş" Binding="{Binding GirisMetni}" Width="*" />
+                        <DataGridTextColumn Header="Tüketim" Binding="{Binding TuketimMetni}" Width="*" />
+                        <DataGridTextColumn Header="Fire" Binding="{Binding FireMetni}" Width="*" />
+                        <DataGridTextColumn Header="Sayım farkı" Binding="{Binding SayimFarkiMetni}" Width="*" />
+                        <DataGridTextColumn Header="Şu an" Binding="{Binding MevcutMetni}" Width="*" />
+                        <DataGridTextColumn Header="Kritik seviye" Binding="{Binding KritikSeviyeMetni}" Width="*" />
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Grid>
+        </Panel>
+    </Grid>
+
+</UserControl>
