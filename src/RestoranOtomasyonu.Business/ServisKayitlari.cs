@@ -50,6 +50,7 @@ public static class ServisKayitlari
         servisler.AddScoped<MenuServisi>();
         servisler.AddScoped<StokServisi>();
         servisler.AddScoped<RezervasyonServisi>();
+        servisler.AddScoped<Raporlar.RaporServisi>();
         return servisler;
     }
 }

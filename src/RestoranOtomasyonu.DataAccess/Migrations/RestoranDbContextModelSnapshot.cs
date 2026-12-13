@@ -1186,6 +1186,139 @@ namespace RestoranOtomasyonu.DataAccess.Migrations
                     b.ToTable("tedarikciler", (string)null);
                 });
 
+            modelBuilder.Entity("RestoranOtomasyonu.Domain.Veri.SiparisRaporSatiri", b =>
+                {
+                    b.Property<DateOnly>("AcilisGunu")
+                        .HasColumnType("date")
+                        .HasColumnName("acilis_gunu");
+
+                    b.Property<int>("AcilisHaftaGunu")
+                        .HasColumnType("integer")
+                        .HasColumnName("acilis_hafta_gunu");
+
+                    b.Property<int>("AcilisSaati")
+                        .HasColumnType("integer")
+                        .HasColumnName("acilis_saati");
+
+                    b.Property<decimal>("AraToplam")
+                        .HasColumnType("numeric")
+                        .HasColumnName("ara_toplam");
+
+                    b.Property<string>("GarsonAdi")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("garson_adi");
+
+                    b.Property<int>("GarsonId")
+                        .HasColumnType("integer")
+                        .HasColumnName("garson_id");
+
+                    b.Property<decimal>("IndirimTutari")
+                        .HasColumnType("numeric")
+                        .HasColumnName("indirim_tutari");
+
+                    b.Property<int>("IptalKalemSayisi")
+                        .HasColumnType("integer")
+                        .HasColumnName("iptal_kalem_sayisi");
+
+                    b.Property<decimal>("IptalKalemTutari")
+                        .HasColumnType("numeric")
+                        .HasColumnName("iptal_kalem_tutari");
+
+                    b.Property<bool>("IptalMi")
+                        .HasColumnType("boolean")
+                        .HasColumnName("iptal_mi");
+
+                    b.Property<DateOnly>("KapanisGunu")
+                        .HasColumnType("date")
+                        .HasColumnName("kapanis_gunu");
+
+                    b.Property<decimal>("Kart")
+                        .HasColumnType("numeric")
+                        .HasColumnName("kart");
+
+                    b.Property<int>("KisiSayisi")
+                        .HasColumnType("integer")
+                        .HasColumnName("kisi_sayisi");
+
+                    b.Property<decimal>("Nakit")
+                        .HasColumnType("numeric")
+                        .HasColumnName("nakit");
+
+                    b.Property<int>("SiparisId")
+                        .HasColumnType("integer")
+                        .HasColumnName("siparis_id");
+
+                    b.Property<decimal>("Toplam")
+                        .HasColumnType("numeric")
+                        .HasColumnName("toplam");
+
+                    b.ToTable((string)null);
+
+                    b.ToView("vw_siparis_raporu", (string)null);
+                });
+
+            modelBuilder.Entity("RestoranOtomasyonu.Domain.Veri.StokHareketSatiri", b =>
+                {
+                    b.Property<DateOnly>("Gun")
+                        .HasColumnType("date")
+                        .HasColumnName("gun");
+
+                    b.Property<int>("MalzemeId")
+                        .HasColumnType("integer")
+                        .HasColumnName("malzeme_id");
+
+                    b.Property<decimal>("Miktar")
+                        .HasColumnType("numeric")
+                        .HasColumnName("miktar");
+
+                    b.Property<string>("Tur")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("tur");
+
+                    b.ToTable((string)null);
+
+                    b.ToView("vw_stok_hareketleri_gunluk", (string)null);
+                });
+
+            modelBuilder.Entity("RestoranOtomasyonu.Domain.Veri.UrunSatisSatiri", b =>
+                {
+                    b.Property<int>("Adet")
+                        .HasColumnType("integer")
+                        .HasColumnName("adet");
+
+                    b.Property<DateOnly>("Gun")
+                        .HasColumnType("date")
+                        .HasColumnName("gun");
+
+                    b.Property<string>("KategoriAdi")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("kategori_adi");
+
+                    b.Property<int>("KategoriId")
+                        .HasColumnType("integer")
+                        .HasColumnName("kategori_id");
+
+                    b.Property<decimal>("Tutar")
+                        .HasColumnType("numeric")
+                        .HasColumnName("tutar");
+
+                    b.Property<string>("UrunAdi")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("urun_adi");
+
+                    b.Property<int>("UrunId")
+                        .HasColumnType("integer")
+                        .HasColumnName("urun_id");
+
+                    b.ToTable((string)null);
+
+                    b.ToView("vw_urun_satislari", (string)null);
+                });
+
             modelBuilder.Entity("urun_alerjenleri", b =>
                 {
                     b.Property<int>("urun_id")

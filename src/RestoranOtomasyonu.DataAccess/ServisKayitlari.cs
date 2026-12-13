@@ -42,6 +42,7 @@ public static class ServisKayitlari
         servisler.AddScoped<IDepo<StokHareketi>, StokHareketiDeposu>();
         servisler.AddScoped<IDepo<IslemKaydi>, IslemKaydiDeposu>();
         servisler.AddScoped<IUnitOfWork, UnitOfWork>();
+        servisler.AddScoped<IRaporKaynagi, Raporlar.RaporKaynagi>();
         servisler.AddScoped<IOrnekVeriYukleyici, OrnekVeriYukleyici>();
         return servisler;
     }

@@ -85,7 +85,8 @@ public class RestoranDbContext : DbContext
         model.HasPostgresExtension("btree_gist");
         model.ApplyConfigurationsFromAssembly(typeof(RestoranDbContext).Assembly);
 
-        foreach (var tur in model.Model.GetEntityTypes().Where(t => t.BaseType is null && !t.IsPropertyBag))
+        // Anahtarsız rapor görünümleri (view) güncellenmediği için sürüm sütunu almaz.
+        foreach (var tur in model.Model.GetEntityTypes().Where(t => t.BaseType is null && !t.IsPropertyBag && t.FindPrimaryKey() is not null))
         {
             // İyimser eşzamanlılık: satır her güncellendiğinde PostgreSQL'in değiştirdiği xmin değeri,
             // okunduğu andaki değerle karşılaştırılır; farklıysa kayıt başkası tarafından değiştirilmiştir.
