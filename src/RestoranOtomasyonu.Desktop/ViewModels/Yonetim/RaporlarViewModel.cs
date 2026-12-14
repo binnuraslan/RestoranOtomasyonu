@@ -7,6 +7,7 @@ using LiveChartsCore.SkiaSharpView;
 using LiveChartsCore.SkiaSharpView.Painting;
 using RestoranOtomasyonu.Business.Raporlar;
 using RestoranOtomasyonu.Desktop.Altyapi;
+using RestoranOtomasyonu.Desktop.DisaAktarma;
 using RestoranOtomasyonu.Domain.Ortak;
 using SkiaSharp;
 
@@ -51,13 +52,28 @@ public sealed partial class RaporlarViewModel : SayfaViewModel, ISayfaYasamDongu
     private static readonly SKColor[] DilimRenkleri =
         [Bordo, Zeytin, SKColor.Parse("#A9875A"), SKColor.Parse("#8E9070"), SKColor.Parse("#CDBB98"), SKColor.Parse("#B5838A"), SKColor.Parse("#6B6E45"), SKColor.Parse("#5A1C20")];
 
+    private readonly IDosyaKaydedici _kaydedici;
     private bool _yuklendi;
 
-    public RaporlarViewModel(SayfaBaglami baglam)
+    public RaporlarViewModel(SayfaBaglami baglam, IDosyaKaydedici kaydedici, IEnumerable<IRaporYazici> yazicilar)
         : base(baglam)
     {
+        _kaydedici = kaydedici;
+        Yazicilar = yazicilar.ToList();
         AraligiSec("7");
     }
+
+    /// <summary>Dışa aktarma biçimleri (Excel, PDF); her biri için bir düğme gösterilir.</summary>
+    public IReadOnlyList<IRaporYazici> Yazicilar { get; }
+
+    /// <summary>Ekrandaki raporun dışa aktarılacak içeriği; "Göster"e basılınca oluşur.</summary>
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(DisaAktarCommand))]
+    public partial RaporIcerigi? Icerik { get; private set; }
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(DisaAktarCommand))]
+    public partial bool Aktariliyor { get; private set; }
 
     private DateTime Bugun => YerelSaat.Cevir(Baglam.Saat.GetUtcNow().UtcDateTime).Date;
 
@@ -204,6 +220,57 @@ public sealed partial class RaporlarViewModel : SayfaViewModel, ISayfaYasamDongu
         YogunluguGoster(yogunluk!);
         Stok = stok;
         RaporVar = true;
+        Icerik = new RaporIcerigi(
+            Marka.RestoranAdi,
+            ilk,
+            son,
+            AralikMetni,
+            Kullanici is { } k ? $"{k.AdSoyad} ({k.RolAdi})" : string.Empty,
+            YerelSaat.Cevir(Baglam.Saat.GetUtcNow().UtcDateTime),
+            satis!,
+            urunler!,
+            personel,
+            yogunluk!,
+            stok);
+    }
+
+    private bool DisaAktarilabilirMi(IRaporYazici? yazici) => Icerik is not null && !Aktariliyor;
+
+    /// <summary>Ekrandaki raporu (beş bölümün tamamını) seçilen biçimde, kullanıcının seçtiği dosyaya yazar.</summary>
+    [RelayCommand(CanExecute = nameof(DisaAktarilabilirMi))]
+    private async Task DisaAktarAsync(IRaporYazici yazici)
+    {
+        var icerik = Icerik!;
+        HataMesaji = null;
+        Aktariliyor = true;
+        try
+        {
+            var dosya = await _kaydedici.SorAsync(icerik.DosyaAdi, yazici.BicimAdi, yazici.Uzanti);
+            if (dosya is null)
+            {
+                return;
+            }
+
+            await using (var akis = await dosya.YazmayaAc())
+            {
+                // Büyük raporlar (ör. 90 gün) arayüzü dondurmasın diye dosya arka planda üretilir.
+                await Task.Run(() => yazici.Yaz(icerik, akis));
+            }
+
+            Baglam.Bildirimler.Goster($"Rapor kaydedildi: {dosya.Ad}");
+        }
+        catch (Exception hata) when (hata is IOException or UnauthorizedAccessException)
+        {
+            HataMesaji = $"Rapor kaydedilemedi: {hata.Message} Dosya başka bir programda açıksa kapatıp yeniden deneyin.";
+        }
+        catch (Exception hata)
+        {
+            HataMesaji = $"Rapor {yazici.BicimAdi} olarak oluşturulamadı. Ayrıntı: {hata.GetType().Name}: {hata.Message}";
+        }
+        finally
+        {
+            Aktariliyor = false;
+        }
     }
 
     private void SatisiGoster(SatisOzeti satis)

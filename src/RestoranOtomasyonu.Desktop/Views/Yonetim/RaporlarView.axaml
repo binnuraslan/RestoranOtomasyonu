@@ -3,6 +3,7 @@
              xmlns:vm="using:RestoranOtomasyonu.Desktop.ViewModels.Yonetim"
              xmlns:rapor="using:RestoranOtomasyonu.Business.Raporlar"
              xmlns:lvc="using:LiveChartsCore.SkiaSharpView.Avalonia"
+             xmlns:disa="using:RestoranOtomasyonu.Desktop.DisaAktarma"
              x:Class="RestoranOtomasyonu.Desktop.Views.Yonetim.RaporlarView"
              x:DataType="vm:RaporlarViewModel">
 
@@ -35,7 +36,23 @@
             <Button Content="Bu ay" Classes="orta" Margin="0,0,6,8" Command="{Binding AraligiSecCommand}" CommandParameter="ay" />
             <Button Content="Son 30 gün" Classes="orta" Margin="0,0,6,8" Command="{Binding AraligiSecCommand}" CommandParameter="30" />
             <Button Content="Son 90 gün" Classes="orta" Margin="0,0,12,8" Command="{Binding AraligiSecCommand}" CommandParameter="90" />
-            <Button Content="Göster" Classes="orta accent" Margin="0,0,0,8" Command="{Binding GosterCommand}" />
+            <Button Content="Göster" Classes="orta accent" Margin="0,0,18,8" Command="{Binding GosterCommand}" />
+            <!-- Her yazıcı (Excel, PDF) için bir düğme -->
+            <ItemsControl ItemsSource="{Binding Yazicilar}" Margin="0,0,0,8" VerticalAlignment="Center">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <StackPanel Orientation="Horizontal" Spacing="6" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="disa:IRaporYazici">
+                        <Button Classes="orta" Content="{Binding BicimAdi, StringFormat='{}{0} olarak kaydet'}"
+                                ToolTip.Tip="Ekrandaki raporun tüm bölümlerini kaydeder"
+                                Command="{Binding $parent[UserControl].((vm:RaporlarViewModel)DataContext).DisaAktarCommand}"
+                                CommandParameter="{Binding}" />
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
         </WrapPanel>
 
         <Border Grid.Row="1" Classes="kart hata" Margin="0,4,0,8" IsVisible="{Binding HataVar}">
