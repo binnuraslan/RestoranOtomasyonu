@@ -5,6 +5,7 @@ using Microsoft.Extensions.Logging;
 using RestoranOtomasyonu.Business;
 using RestoranOtomasyonu.DataAccess;
 using RestoranOtomasyonu.Desktop.Altyapi;
+using RestoranOtomasyonu.Desktop.DisaAktarma;
 using RestoranOtomasyonu.Desktop.ViewModels;
 
 namespace RestoranOtomasyonu.Desktop.Baslangic;
@@ -54,6 +55,11 @@ internal static class UygulamaSunucusu
         insaci.Services.AddSingleton<IKaplama>(servisler => servisler.GetRequiredService<AnaPencereViewModel>());
         insaci.Services.AddSingleton<Bildirimler>();
         insaci.Services.AddSingleton<SaatGostergesi>();
+        insaci.Services.AddSingleton<IDosyaKaydedici, PencereDosyaKaydedici>();
+
+        // Raporlar ekranı, kayıtlı her yazıcı için bir dışa aktarma düğmesi gösterir.
+        insaci.Services.AddSingleton<IRaporYazici, ExcelRaporYazici>();
+        insaci.Services.AddSingleton<IRaporYazici, PdfRaporYazici>();
         insaci.Services.AddSingleton<OturumYonlendirici>();
         insaci.Services.AddSingleton<SayfaBaglami>();
 

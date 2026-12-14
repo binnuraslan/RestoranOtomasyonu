@@ -86,7 +86,7 @@ public sealed partial class KabukViewModel : SayfaViewModel, IKabuk, ISayfaYasam
         new("Salon düzeni", Yetki.SalonYonetimi, (servisler, _) => new SalonDuzeniViewModel(
             Olustur<MasalarViewModel>(servisler), Olustur<BolgelerViewModel>(servisler))),
         new("İşlem günlüğü", Yetki.IslemGunlugu, (servisler, _) => Olustur<IslemGunluguViewModel>(servisler)),
-        Yapimda("Raporlar", Yetki.Raporlar, "Satış, stok ve personel raporları"),
+        new("Raporlar", Yetki.Raporlar, (servisler, _) => Olustur<RaporlarViewModel>(servisler)),
         Yapimda("Yapay zeka asistanı", Yetki.YapayZekaAsistani, "Yönetici asistanı ve gün sonu yorumu"),
     ];
 

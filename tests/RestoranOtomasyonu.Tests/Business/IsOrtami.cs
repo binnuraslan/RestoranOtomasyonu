@@ -173,6 +173,10 @@ internal sealed class IsOrtami
 
     public OdemeServisi OdemeServisi => new(Siparisler, Baglam);
 
+    public SahteRaporKaynagi RaporKaynagi { get; } = new();
+
+    public RestoranOtomasyonu.Business.Raporlar.RaporServisi RaporServisi => new(RaporKaynagi, Urunler, Malzemeler, Baglam);
+
     public MenuServisi MenuServisi => new(Kategoriler, Urunler, Alerjenler, Malzemeler, Baglam);
 
     public StokServisi StokServisi => new(Malzemeler, Tedarikciler, StokHareketleri, Urunler, Baglam);

@@ -11,6 +11,15 @@
     <PackageVersion Include="Avalonia.Fonts.Inter" Version="12.2.0" />
     <!-- 12.2 sürümü henüz yayımlanmadı; 12.1.2, Avalonia 12.x ile uyumludur -->
     <PackageVersion Include="Avalonia.Controls.DataGrid" Version="12.1.2" />
+    <!-- Avalonia 11 için derlenmiş; Avalonia 12 ile çizimi denendi ve çalışıyor -->
+    <PackageVersion Include="LiveChartsCore.SkiaSharpView.Avalonia" Version="2.2.0" />
+  </ItemGroup>
+
+  <ItemGroup Label="Rapor dışa aktarma">
+    <!-- Excel (MIT lisansı) -->
+    <PackageVersion Include="ClosedXML" Version="0.105.1" />
+    <!-- PDF (Community lisansı: bireysel ve küçük işletme kullanımında ücretsiz) -->
+    <PackageVersion Include="QuestPDF" Version="2026.9.2" />
     <PackageVersion Include="AvaloniaUI.DiagnosticsSupport" Version="2.2.3" />
     <PackageVersion Include="CommunityToolkit.Mvvm" Version="8.4.2" />
   </ItemGroup>
