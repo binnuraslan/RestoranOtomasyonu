@@ -12,9 +12,10 @@ public static class ServisKayitlari
     /// Sağlayıcıları (önce Gemini, sonra Claude) ve yapay zeka servislerini kaydeder. Anahtarı verilmeyen sağlayıcı
     /// yine kaydedilir ama "hazır değil" görünür ve seçilemez.
     /// </summary>
-    public static IServiceCollection AddYapayZeka(this IServiceCollection servisler, string? geminiAnahtari, string? claudeAnahtari)
+    /// <param name="geminiModeli">Boşsa <see cref="GeminiSaglayici.ModelAdi"/>.</param>
+    public static IServiceCollection AddYapayZeka(this IServiceCollection servisler, string? geminiAnahtari, string? claudeAnahtari, string? geminiModeli = null)
     {
-        servisler.AddSingleton<IYapayZekaSaglayici>(new GeminiSaglayici(geminiAnahtari));
+        servisler.AddSingleton<IYapayZekaSaglayici>(new GeminiSaglayici(geminiAnahtari, geminiModeli));
         servisler.AddSingleton<IYapayZekaSaglayici>(new ClaudeSaglayici(claudeAnahtari));
         servisler.AddSingleton<YapayZekaSecimi>();
 

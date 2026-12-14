@@ -25,6 +25,9 @@ internal static class UygulamaSunucusu
 
     public const string ClaudeAnahtariAdi = "YapayZeka:ClaudeAnahtari";
 
+    /// <summary>İsteğe bağlı: Gemini modeli (ör. bir model yoğunsa başkasına geçmek için).</summary>
+    public const string GeminiModeliAdi = "YapayZeka:GeminiModeli";
+
     public static IHost Olustur(string[] argumanlar)
     {
         var insaci = Host.CreateApplicationBuilder(argumanlar);
@@ -52,7 +55,7 @@ internal static class UygulamaSunucusu
         insaci.Services
             .AddVeriErisimi(baglantiDizesi)
             .AddIsKatmani()
-            .AddYapayZeka(insaci.Configuration[GeminiAnahtariAdi], insaci.Configuration[ClaudeAnahtariAdi]);
+            .AddYapayZeka(insaci.Configuration[GeminiAnahtariAdi], insaci.Configuration[ClaudeAnahtariAdi], insaci.Configuration[GeminiModeliAdi]);
 
         insaci.Services.AddSingleton<VeritabaniHazirlayici>();
 

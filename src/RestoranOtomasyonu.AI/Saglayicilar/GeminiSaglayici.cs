@@ -10,9 +10,10 @@ namespace RestoranOtomasyonu.AI.Saglayicilar;
 /// Google Gemini (resmi Google.GenAI .NET SDK). Ücretsiz katmanda kullanılabilir; bu katmanda gönderilen
 /// içeriği Google kendi ürünlerini geliştirmek için kullanır, bu yüzden araçlar müşteri bilgisi döndürmez.
 /// </summary>
-public sealed class GeminiSaglayici(string? anahtar) : YapayZekaSaglayiciTemeli(anahtar)
+/// <param name="model">Kullanılacak model; boşsa <see cref="ModelAdi"/>. Yoğunluk durumunda ayardan değiştirilebilir.</param>
+public sealed class GeminiSaglayici(string? anahtar, string? model = null) : YapayZekaSaglayiciTemeli(anahtar)
 {
-    public const string ModelAdi = "gemini-4-hydrogen";
+    public const string ModelAdi = "gemini-3.5-flash-lite";
 
     /// <summary>Gemini bazı çağrılarda kimlik vermez; o zaman bu önekle yerel bir kimlik üretilir ve geri gönderilmez.</summary>
     private const string YerelKimlikOneki = "yerel-";
@@ -27,7 +28,7 @@ public sealed class GeminiSaglayici(string? anahtar) : YapayZekaSaglayiciTemeli(
 
     public override string Ad => "Gemini";
 
-    public override string Model => ModelAdi;
+    public override string Model { get; } = string.IsNullOrWhiteSpace(model) ? ModelAdi : model.Trim();
 
     protected override async Task<ModelYaniti> GonderAsync(ModelIstegi istek, CancellationToken iptal)
     {
@@ -39,7 +40,7 @@ public sealed class GeminiSaglayici(string? anahtar) : YapayZekaSaglayiciTemeli(
             RetryOptions = new G.HttpRetryOptions { Attempts = DenemeSayisi, InitialDelay = 2, MaxDelay = 5 },
         });
         var (gecmis, ayarlar) = IstekOlustur(istek);
-        var yanit = await _istemci.Models.GenerateContentAsync(ModelAdi, gecmis, ayarlar, iptal);
+        var yanit = await _istemci.Models.GenerateContentAsync(Model, gecmis, ayarlar, iptal);
 
         var aday = yanit.Candidates?.FirstOrDefault()
             ?? throw new YapayZekaIstisnasi("Gemini bu isteği yanıtlamadı. Soruyu farklı biçimde sormayı deneyin.");
