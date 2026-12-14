@@ -2,6 +2,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using RestoranOtomasyonu.AI.Sohbet;
 using RestoranOtomasyonu.Business.Guvenlik;
 using RestoranOtomasyonu.Desktop.Altyapi;
 using RestoranOtomasyonu.Desktop.ViewModels.Kartlar;
@@ -145,6 +146,7 @@ public abstract partial class SayfaViewModel : ViewModelBase
                 Baglam.Yonlendirici.ParolaBelirlemeyeGit();
                 return null;
             case IsKuraliIstisnasi:
+            case YapayZekaIstisnasi:
                 return hata.Message;
             default:
                 _gunluk.LogError(hata, "Beklenmeyen hata");

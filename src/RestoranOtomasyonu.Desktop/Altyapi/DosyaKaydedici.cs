@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
+using Avalonia.Input.Platform;
 using Avalonia.Platform.Storage;
 
 namespace RestoranOtomasyonu.Desktop.Altyapi;
@@ -32,5 +33,23 @@ public sealed class PencereDosyaKaydedici : IDosyaKaydedici
             FileTypeChoices = [new FilePickerFileType(bicimAdi) { Patterns = [$"*.{uzanti}"] }],
         });
         return dosya is null ? null : new SecilenDosya(dosya.Name, dosya.OpenWriteAsync);
+    }
+}
+
+/// <summary>Panoya (kopyala-yapıştır belleği) metin yazar.</summary>
+public interface IPano
+{
+    Task KopyalaAsync(string metin);
+}
+
+public sealed class PencerePanosu : IPano
+{
+    public async Task KopyalaAsync(string metin)
+    {
+        var pencere = (Application.Current?.ApplicationLifetime as IClassicDesktopStyleApplicationLifetime)?.MainWindow;
+        if (pencere?.Clipboard is { } pano)
+        {
+            await pano.SetTextAsync(metin);
+        }
     }
 }

@@ -219,6 +219,9 @@
                             <TextBlock Grid.Column="1" Text="{Binding Odenecek}" FontSize="20" FontWeight="SemiBold" />
                         </Grid>
                         <StackPanel Spacing="8" Margin="0,8,0,0">
+                            <Button Content="{Binding OneriMetni}" Classes="dokunmatik" HorizontalAlignment="Stretch"
+                                    Padding="8,8" FontSize="15" IsVisible="{Binding OneriVarMi}" Command="{Binding OneriAlCommand}"
+                                    ToolTip.Tip="Yapay zeka masanın siparişine bakıp yanına gidecek ürünler önerir" />
                             <Button Content="{Binding HazirMetni}" Classes="dokunmatik" HorizontalAlignment="Stretch"
                                     IsVisible="{Binding HazirVar}" Command="{Binding HazirlariServisEtCommand}" />
                             <Grid ColumnDefinitions="*,8,*">

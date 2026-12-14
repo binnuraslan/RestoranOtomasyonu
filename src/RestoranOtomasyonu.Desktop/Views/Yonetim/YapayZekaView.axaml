@@ -1,0 +1,201 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:RestoranOtomasyonu.Desktop.ViewModels.Yonetim"
+             x:Class="RestoranOtomasyonu.Desktop.Views.Yonetim.YapayZekaView"
+             x:DataType="vm:YapayZekaViewModel">
+
+    <UserControl.Styles>
+        <!-- Sohbet balonları: soru sağda bordo, yanıt solda kart -->
+        <Style Selector="Border.balon">
+            <Setter Property="CornerRadius" Value="12" />
+            <Setter Property="Padding" Value="14,10" />
+            <Setter Property="MaxWidth" Value="720" />
+            <Setter Property="Margin" Value="0,0,0,10" />
+            <Setter Property="HorizontalAlignment" Value="Left" />
+            <Setter Property="Background" Value="{DynamicResource KartArkaPlani}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource KartKenari}" />
+            <Setter Property="BorderThickness" Value="1" />
+        </Style>
+        <Style Selector="Border.balon.kullanici">
+            <Setter Property="HorizontalAlignment" Value="Right" />
+            <Setter Property="Background" Value="{DynamicResource MenuSeciliArkaPlani}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource MenuSeciliArkaPlani}" />
+            <Setter Property="TextElement.Foreground" Value="{DynamicResource MenuSeciliYazi}" />
+        </Style>
+        <Style Selector="Border.yorum-bolumu">
+            <Setter Property="Padding" Value="16,12" />
+        </Style>
+    </UserControl.Styles>
+
+    <Grid RowDefinitions="Auto,Auto,Auto,*" Margin="20,16">
+        <!-- Başlık, sağlayıcı seçimi ve bölümler -->
+        <WrapPanel>
+            <TextBlock Text="Yapay zeka" Classes="sayfa-baslik" VerticalAlignment="Center" Margin="0,0,18,8" />
+            <ItemsControl ItemsSource="{Binding Saglayicilar}" Margin="0,0,24,8" VerticalAlignment="Center">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <StackPanel Orientation="Horizontal" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:SaglayiciSecenegi">
+                        <Button Classes="sekme" Classes.secili="{Binding SeciliMi}" Content="{Binding Baslik}"
+                                IsEnabled="{Binding HazirMi}" ToolTip.Tip="{Binding Ipucu}" ToolTip.ShowOnDisabled="True"
+                                Command="{Binding $parent[UserControl].((vm:YapayZekaViewModel)DataContext).SaglayiciSecCommand}"
+                                CommandParameter="{Binding}" />
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,8" IsVisible="{Binding Kullanilabilir}">
+                <Button Content="Asistan" Classes="sekme" Classes.secili="{Binding AsistanGorunur}" Margin="0,0,6,0"
+                        Command="{Binding BolumSecCommand}" CommandParameter="{x:Static vm:YapayZekaBolumu.Asistan}" />
+                <Button Content="Gün sonu" Classes="sekme" Classes.secili="{Binding GunSonuGorunur}"
+                        Command="{Binding BolumSecCommand}" CommandParameter="{x:Static vm:YapayZekaBolumu.GunSonu}" />
+            </StackPanel>
+        </WrapPanel>
+
+        <Border Grid.Row="1" Classes="kart hata" Margin="0,4,0,8" IsVisible="{Binding HataVar}">
+            <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Text="{Binding HataMesaji}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                <Button Grid.Column="1" Content="Kapat" Command="{Binding HatayiKapatCommand}" Margin="12,0,0,0" />
+            </Grid>
+        </Border>
+
+        <TextBlock Grid.Row="2" Classes="ipucu" Margin="0,0,0,8" TextWrapping="Wrap" IsVisible="{Binding Kullanilabilir}"
+                   Text="Asistan restoranın verilerini yalnızca okur; hiçbir kaydı değiştirmez. Müşteri adı ve telefonu yapay zekaya gönderilmez." />
+
+        <!-- Anahtar girilmemişse -->
+        <Border Grid.Row="3" Classes="kart bilgi" VerticalAlignment="Top" IsVisible="{Binding AnahtarYok}">
+            <StackPanel Spacing="8">
+                <TextBlock Text="Yapay zeka için API anahtarı girilmemiş" Classes="kart-baslik" />
+                <TextBlock TextWrapping="Wrap"
+                           Text="Gemini anahtarını Google AI Studio'dan, Claude anahtarını Anthropic Console'dan alın. Proje klasöründe aşağıdaki komutları kendi anahtarlarınızla çalıştırıp uygulamayı yeniden başlatın. Biri yeterlidir." />
+                <SelectableTextBlock Text="{Binding KurulumKomutlari}" FontFamily="{StaticResource EsGenislikliYazi}" FontSize="12" TextWrapping="Wrap" />
+            </StackPanel>
+        </Border>
+
+        <!-- ======================= Asistan ======================= -->
+        <Grid Grid.Row="3" RowDefinitions="*,Auto,Auto" IsVisible="{Binding AsistanGorunur}">
+            <Border Classes="kart" Padding="16">
+                <Panel>
+                    <StackPanel Spacing="10" VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="560" IsVisible="{Binding SohbetBos}">
+                        <TextBlock Text="Restoranla ilgili bir soru sorun" Classes="kart-baslik" HorizontalAlignment="Center" />
+                        <TextBlock Text="Örneğin:" Classes="ikincil" HorizontalAlignment="Center" />
+                        <ItemsControl ItemsSource="{Binding OrnekSorular}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <StackPanel Spacing="6" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="x:String">
+                                    <Button Classes="orta" HorizontalAlignment="Stretch" Content="{Binding}"
+                                            Command="{Binding $parent[UserControl].((vm:YapayZekaViewModel)DataContext).OrnekSorCommand}"
+                                            CommandParameter="{Binding}" />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                    <ScrollViewer x:Name="SohbetKaydirici" IsVisible="{Binding !SohbetBos}">
+                        <ItemsControl ItemsSource="{Binding Balonlar}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:SohbetBalonu">
+                                    <Border Classes="balon" Classes.kullanici="{Binding KullaniciMi}">
+                                        <StackPanel Spacing="4">
+                                            <TextBlock Text="{Binding Kimden}" FontSize="12" FontWeight="SemiBold" Opacity="0.75" />
+                                            <SelectableTextBlock Text="{Binding Metin}" TextWrapping="Wrap" FontSize="15" />
+                                            <TextBlock Text="{Binding Veriler}" Classes="ipucu" TextWrapping="Wrap" IsVisible="{Binding VeriVar}" />
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </Panel>
+            </Border>
+            <TextBlock Grid.Row="1" Text="{Binding Calisiyor}" Classes="ikincil" FontStyle="Italic" Margin="4,8,0,0"
+                       IsVisible="{Binding !CalismiyorMu}" />
+            <Grid Grid.Row="2" ColumnDefinitions="*,Auto,Auto" Margin="0,10,0,0">
+                <TextBox x:Name="SoruKutusu" Text="{Binding Soru}" MaxLength="1000" MinHeight="44" VerticalContentAlignment="Center"
+                         PlaceholderText="Sorunuzu yazın (Enter ile gönderin)" IsEnabled="{Binding CalismiyorMu}">
+                    <TextBox.KeyBindings>
+                        <KeyBinding Gesture="Enter" Command="{Binding GonderCommand}" />
+                    </TextBox.KeyBindings>
+                </TextBox>
+                <Button Grid.Column="1" Content="Gönder" Classes="orta accent" Margin="8,0,0,0" Command="{Binding GonderCommand}" />
+                <Button Grid.Column="2" Content="Yeni sohbet" Classes="orta" Margin="8,0,0,0" Command="{Binding YeniSohbetCommand}" />
+            </Grid>
+        </Grid>
+
+        <!-- ======================= Gün sonu ======================= -->
+        <Grid Grid.Row="3" RowDefinitions="Auto,Auto,*" IsVisible="{Binding GunSonuGorunur}">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <CalendarDatePicker SelectedDate="{Binding Gun}" Width="150" VerticalAlignment="Center" />
+                <Button Content="Günü yorumla" Classes="orta accent" Command="{Binding YorumlaCommand}" />
+                <Button Content="Metni kopyala" Classes="orta" Command="{Binding YorumuKopyalaCommand}" IsVisible="{Binding YorumVar}" />
+            </StackPanel>
+            <TextBlock Grid.Row="1" Text="{Binding Calisiyor}" Classes="ikincil" FontStyle="Italic" Margin="4,10,0,0"
+                       IsVisible="{Binding !CalismiyorMu}" />
+            <ScrollViewer Grid.Row="2" Margin="0,12,0,0">
+                <Panel>
+                    <TextBlock Classes="ikincil" TextWrapping="Wrap" IsVisible="{Binding !YorumVar}" MaxWidth="560" HorizontalAlignment="Left"
+                               Text="Bir gün seçip &quot;Günü yorumla&quot;ya basın. O günün satış, ürün, personel, yoğunluk ve stok özeti, bir önceki haftanın aynı günüyle birlikte yapay zekaya verilir ve kısa bir değerlendirme yazılır." />
+                    <StackPanel Spacing="12" IsVisible="{Binding YorumVar}" MaxWidth="900" HorizontalAlignment="Left">
+                        <TextBlock Text="{Binding YorumBasligi}" Classes="ikincil" />
+                        <Border Classes="kart bilgi yorum-bolumu">
+                            <SelectableTextBlock Text="{Binding Yorum.GenelDurum, FallbackValue=''}" TextWrapping="Wrap" FontSize="16" />
+                        </Border>
+                        <Border Classes="kart yorum-bolumu" IsVisible="{Binding Yorum.OneCikanlar.Count, FallbackValue=False}">
+                            <StackPanel Spacing="6">
+                                <TextBlock Text="Öne çıkanlar" Classes="kart-baslik" FontSize="16" />
+                                <ItemsControl ItemsSource="{Binding Yorum.OneCikanlar, FallbackValue={x:Null}}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="x:String">
+                                            <Grid ColumnDefinitions="Auto,*" Margin="0,2">
+                                                <TextBlock Text="•" Foreground="{DynamicResource BordoYazi}" Margin="0,0,8,0" />
+                                                <SelectableTextBlock Grid.Column="1" Text="{Binding}" TextWrapping="Wrap" />
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </Border>
+                        <Border Classes="kart yorum-bolumu" IsVisible="{Binding Yorum.DikkatEdilecekler.Count, FallbackValue=False}">
+                            <StackPanel Spacing="6">
+                                <TextBlock Text="Dikkat edilecekler" Classes="kart-baslik" FontSize="16" />
+                                <ItemsControl ItemsSource="{Binding Yorum.DikkatEdilecekler, FallbackValue={x:Null}}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="x:String">
+                                            <Grid ColumnDefinitions="Auto,*" Margin="0,2">
+                                                <TextBlock Text="•" Foreground="{DynamicResource BordoYazi}" Margin="0,0,8,0" />
+                                                <SelectableTextBlock Grid.Column="1" Text="{Binding}" TextWrapping="Wrap" />
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </Border>
+                        <Border Classes="kart yorum-bolumu" IsVisible="{Binding Yorum.Oneriler.Count, FallbackValue=False}">
+                            <StackPanel Spacing="6">
+                                <TextBlock Text="Yarın için öneriler" Classes="kart-baslik" FontSize="16" />
+                                <ItemsControl ItemsSource="{Binding Yorum.Oneriler, FallbackValue={x:Null}}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="x:String">
+                                            <Grid ColumnDefinitions="Auto,*" Margin="0,2">
+                                                <TextBlock Text="•" Foreground="{DynamicResource BordoYazi}" Margin="0,0,8,0" />
+                                                <SelectableTextBlock Grid.Column="1" Text="{Binding}" TextWrapping="Wrap" />
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </Border>
+                        <TextBlock Classes="ipucu" TextWrapping="Wrap"
+                                   Text="Değerlendirmeyi yapay zeka yazdı; kararlarınızı raporlardaki rakamlarla birlikte verin." />
+                    </StackPanel>
+                </Panel>
+            </ScrollViewer>
+        </Grid>
+    </Grid>
+
+</UserControl>

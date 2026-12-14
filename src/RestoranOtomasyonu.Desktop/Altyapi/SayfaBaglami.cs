@@ -1,5 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using RestoranOtomasyonu.AI.Hizmetler;
 using RestoranOtomasyonu.Business.Guvenlik;
 
 namespace RestoranOtomasyonu.Desktop.Altyapi;
@@ -15,6 +16,7 @@ public sealed class SayfaBaglami(
     IKaplama kaplama,
     OturumYonlendirici yonlendirici,
     TimeProvider saat,
+    YapayZekaSecimi yapayZeka,
     ILoggerFactory gunlukler)
 {
     public IServiceScopeFactory Kapsamlar { get; } = kapsamlar;
@@ -28,6 +30,9 @@ public sealed class SayfaBaglami(
     public OturumYonlendirici Yonlendirici { get; } = yonlendirici;
 
     public TimeProvider Saat { get; } = saat;
+
+    /// <summary>Uygulamadaki yapay zeka sağlayıcıları ve seçili olanı.</summary>
+    public YapayZekaSecimi YapayZeka { get; } = yapayZeka;
 
     public ILoggerFactory Gunlukler { get; } = gunlukler;
 }
