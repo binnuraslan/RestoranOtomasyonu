@@ -18,5 +18,6 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\RestoranOtomasyonu.Domain\RestoranOtomasyonu.Domain.csproj" />
     <ProjectReference Include="..\..\src\RestoranOtomasyonu.Business\RestoranOtomasyonu.Business.csproj" />
+    <ProjectReference Include="..\..\src\RestoranOtomasyonu.AI\RestoranOtomasyonu.AI.csproj" />
   </ItemGroup>
 </Project>

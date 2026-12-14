@@ -3,4 +3,14 @@
     <ProjectReference Include="..\RestoranOtomasyonu.Domain\RestoranOtomasyonu.Domain.csproj" />
     <ProjectReference Include="..\RestoranOtomasyonu.Business\RestoranOtomasyonu.Business.csproj" />
   </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Anthropic" />
+    <PackageReference Include="Google.GenAI" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="RestoranOtomasyonu.Tests" />
+  </ItemGroup>
 </Project>
