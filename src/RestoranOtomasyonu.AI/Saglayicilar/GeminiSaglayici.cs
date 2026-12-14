@@ -12,12 +12,18 @@ namespace RestoranOtomasyonu.AI.Saglayicilar;
 /// </summary>
 public sealed class GeminiSaglayici(string? anahtar) : YapayZekaSaglayiciTemeli(anahtar)
 {
-    public const string ModelAdi = "gemini-3.8-flash";
+    public const string ModelAdi = "gemini-4-hydrogen";
 
     /// <summary>Gemini bazı çağrılarda kimlik vermez; o zaman bu önekle yerel bir kimlik üretilir ve geri gönderilmez.</summary>
     private const string YerelKimlikOneki = "yerel-";
 
     private Client? _istemci;
+
+    /// <summary>Tek bir isteğin en uzun süresi.</summary>
+    public static readonly TimeSpan IstekZamanAsimi = TimeSpan.FromSeconds(90);
+
+    /// <summary>İlk istek dahil deneme sayısı (yalnızca geçici hatalarda yeniden denenir).</summary>
+    public static int DenemeSayisi { get; set; } = 2;
 
     public override string Ad => "Gemini";
 
@@ -25,7 +31,13 @@ public sealed class GeminiSaglayici(string? anahtar) : YapayZekaSaglayiciTemeli(
 
     protected override async Task<ModelYaniti> GonderAsync(ModelIstegi istek, CancellationToken iptal)
     {
-        _istemci ??= new Client(apiKey: Anahtar);
+        _istemci ??= new Client(apiKey: Anahtar, httpOptions: new G.HttpOptions
+        {
+            // SDK'nın varsayılanı 5 deneme ve 60 saniyeye kadar bekleme; ücretsiz sınıra takılınca ekran dakikalarca
+            // donuk kalıyordu. Tek bir yeniden deneme yapılır, sonra kullanıcıya anlaşılır bir mesaj gösterilir.
+            Timeout = (int)IstekZamanAsimi.TotalMilliseconds,
+            RetryOptions = new G.HttpRetryOptions { Attempts = DenemeSayisi, InitialDelay = 2, MaxDelay = 5 },
+        });
         var (gecmis, ayarlar) = IstekOlustur(istek);
         var yanit = await _istemci.Models.GenerateContentAsync(ModelAdi, gecmis, ayarlar, iptal);
 
