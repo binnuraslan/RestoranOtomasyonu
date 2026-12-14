@@ -1,0 +1,38 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:RestoranOtomasyonu.Desktop.ViewModels.Kartlar"
+             xmlns:ai="using:RestoranOtomasyonu.AI.Hizmetler"
+             x:Class="RestoranOtomasyonu.Desktop.Views.Kartlar.OneriKartiView"
+             x:DataType="vm:OneriKartiViewModel">
+
+    <Border Classes="kaplama-karti" Width="520">
+        <StackPanel Spacing="12">
+            <TextBlock Text="{Binding Baslik}" Classes="kart-baslik" />
+            <TextBlock Text="{Binding Aciklama}" Classes="ikincil" TextWrapping="Wrap" />
+            <ItemsControl ItemsSource="{Binding Oneriler}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <StackPanel Spacing="8" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="ai:MenuOnerisi">
+                        <Button Classes="dokunmatik" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="16,10"
+                                AutomationProperties.Name="{Binding Urun.Ad}"
+                                Command="{Binding $parent[UserControl].((vm:OneriKartiViewModel)DataContext).SecCommand}"
+                                CommandParameter="{Binding}">
+                            <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
+                                <TextBlock Text="{Binding Urun.Ad}" FontWeight="SemiBold" />
+                                <TextBlock Grid.Column="1" Text="{Binding Urun.Fiyat}" FontWeight="SemiBold" Foreground="{DynamicResource BordoYazi}" />
+                                <TextBlock Grid.Row="1" Grid.ColumnSpan="2" Text="{Binding Gerekce}" Classes="ikincil" FontSize="14"
+                                           TextWrapping="Wrap" Margin="0,2,0,0" />
+                            </Grid>
+                        </Button>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <Button Content="Kapat" Classes="dokunmatik" IsCancel="True" HorizontalAlignment="Right" Command="{Binding VazgecCommand}" />
+        </StackPanel>
+    </Border>
+
+</UserControl>

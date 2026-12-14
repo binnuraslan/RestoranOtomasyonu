@@ -87,7 +87,7 @@ public sealed partial class KabukViewModel : SayfaViewModel, IKabuk, ISayfaYasam
             Olustur<MasalarViewModel>(servisler), Olustur<BolgelerViewModel>(servisler))),
         new("İşlem günlüğü", Yetki.IslemGunlugu, (servisler, _) => Olustur<IslemGunluguViewModel>(servisler)),
         new("Raporlar", Yetki.Raporlar, (servisler, _) => Olustur<RaporlarViewModel>(servisler)),
-        Yapimda("Yapay zeka asistanı", Yetki.YapayZekaAsistani, "Yönetici asistanı ve gün sonu yorumu"),
+        new("Yapay zeka asistanı", Yetki.YapayZekaAsistani, (servisler, _) => Olustur<YapayZekaViewModel>(servisler)),
     ];
 
     public SaatGostergesi Saat { get; }
@@ -234,10 +234,5 @@ public sealed partial class KabukViewModel : SayfaViewModel, IKabuk, ISayfaYasam
         where T : notnull
     {
         return ActivatorUtilities.CreateInstance<T>(servisler, ekler);
-    }
-
-    private static MenuOgesi Yapimda(string baslik, Yetki yetki, string aciklama)
-    {
-        return new MenuOgesi(baslik, yetki, (_, _) => new YapimdaViewModel(baslik, aciklama));
     }
 }

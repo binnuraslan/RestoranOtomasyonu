@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using RestoranOtomasyonu.AI.Hizmetler;
 using RestoranOtomasyonu.Business.Menu;
 using RestoranOtomasyonu.Business.Salon;
 using RestoranOtomasyonu.Business.Siparisler;
@@ -65,7 +66,7 @@ public sealed partial class SiparisViewModel(SayfaBaglami baglam, int siparisId,
         nameof(AraToplam), nameof(IndirimVar), nameof(IndirimMetni), nameof(IndirimTutari), nameof(OdemeVar),
         nameof(Odenen), nameof(OdenecekEtiketi), nameof(Odenecek), nameof(GonderilmemisAdet),
         nameof(GonderMetni), nameof(HazirVar), nameof(HazirMetni), nameof(HesapIstendiMi), nameof(HesapMetni))]
-    [NotifyCanExecuteChangedFor(nameof(MutfagaGonderCommand), nameof(HesapIsteDegistirCommand), nameof(IndirimiKaldirCommand))]
+    [NotifyCanExecuteChangedFor(nameof(MutfagaGonderCommand), nameof(HesapIsteDegistirCommand), nameof(IndirimiKaldirCommand), nameof(OneriAlCommand))]
     public partial SiparisDetayi? Detay { get; private set; }
 
     public ObservableCollection<KalemSatiri> Kalemler { get; } = [];
@@ -265,6 +266,52 @@ public sealed partial class SiparisViewModel(SayfaBaglami baglam, int siparisId,
         return HesapIstendiMi
             ? IslemAsync(servis => servis.HesapIsteginiGeriAlAsync(siparisId), "Hesap isteği geri alındı.")
             : IslemAsync(servis => servis.HesapIsteAsync(siparisId), "Hesap istendi; kasaya bildirildi.");
+    }
+
+    // ----------------------------------------------------------- Yapay zeka önerisi
+
+    /// <summary>Seçili bir yapay zeka sağlayıcısı (anahtarı girilmiş) varsa öneri alınabilir.</summary>
+    public bool OneriVarMi => Baglam.YapayZeka.Secili is not null;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(OneriMetni))]
+    [NotifyCanExecuteChangedFor(nameof(OneriAlCommand))]
+    public partial bool OneriHazirlaniyor { get; private set; }
+
+    public string OneriMetni => OneriHazirlaniyor ? "Öneriler hazırlanıyor…" : "Öneri al";
+
+    private bool OneriAlinabilirMi() => OneriVarMi && !OneriHazirlaniyor && Detay is not null;
+
+    /// <summary>Yapay zekadan masanın siparişine uygun en fazla üç ürün ister; seçilen ürün adisyona eklenir.</summary>
+    [RelayCommand(CanExecute = nameof(OneriAlinabilirMi))]
+    private async Task OneriAlAsync()
+    {
+        var saglayici = Baglam.YapayZeka.Secili!;
+        IReadOnlyList<MenuOnerisi> oneriler = [];
+        OneriHazirlaniyor = true;
+        try
+        {
+            if (!await YurutAsync<MenuOnericisi>(async onerici => oneriler = await onerici.OnerAsync(saglayici, siparisId)))
+            {
+                return;
+            }
+        }
+        finally
+        {
+            OneriHazirlaniyor = false;
+        }
+
+        if (oneriler.Count == 0)
+        {
+            Baglam.Bildirimler.Goster("Önerilebilecek ürün bulunamadı.");
+            return;
+        }
+
+        var secilen = await Baglam.Kaplama.SorAsync(new OneriKartiViewModel(Detay!.MasaAdi, oneriler, saglayici.Ad));
+        if (secilen is not null)
+        {
+            await IslemAsync(servis => servis.KalemEkleAsync(siparisId, secilen.Id), $"{secilen.Ad} eklendi.");
+        }
     }
 
     // ----------------------------------------------------------- Yönetici onayı isteyen işlemler

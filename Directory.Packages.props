@@ -15,6 +15,13 @@
     <PackageVersion Include="LiveChartsCore.SkiaSharpView.Avalonia" Version="2.2.0" />
   </ItemGroup>
 
+  <ItemGroup Label="Yapay zeka">
+    <!-- Resmi Anthropic C# SDK'sı (Claude) -->
+    <PackageVersion Include="Anthropic" Version="13.20.0" />
+    <!-- Resmi Google Gen AI .NET SDK'sı (Gemini) -->
+    <PackageVersion Include="Google.GenAI" Version="2.2.0" />
+  </ItemGroup>
+
   <ItemGroup Label="Rapor dışa aktarma">
     <!-- Excel (MIT lisansı) -->
     <PackageVersion Include="ClosedXML" Version="0.105.1" />

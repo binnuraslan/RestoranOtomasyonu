@@ -2,6 +2,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
+using RestoranOtomasyonu.AI;
 using RestoranOtomasyonu.Business;
 using RestoranOtomasyonu.DataAccess;
 using RestoranOtomasyonu.Desktop.Altyapi;
@@ -18,6 +19,14 @@ internal static class UygulamaSunucusu
 {
     /// <summary>user-secrets'taki bağlantı dizesinin adı: <c>ConnectionStrings:Restoran</c>.</summary>
     public const string BaglantiDizesiAdi = "Restoran";
+
+    /// <summary>user-secrets'taki yapay zeka anahtarlarının adları. Anahtarlar repoya hiçbir zaman yazılmaz.</summary>
+    public const string GeminiAnahtariAdi = "YapayZeka:GeminiAnahtari";
+
+    public const string ClaudeAnahtariAdi = "YapayZeka:ClaudeAnahtari";
+
+    /// <summary>İsteğe bağlı: Gemini modeli (ör. bir model yoğunsa başkasına geçmek için).</summary>
+    public const string GeminiModeliAdi = "YapayZeka:GeminiModeli";
 
     public static IHost Olustur(string[] argumanlar)
     {
@@ -45,7 +54,8 @@ internal static class UygulamaSunucusu
         var baglantiDizesi = insaci.Configuration.GetConnectionString(BaglantiDizesiAdi) ?? string.Empty;
         insaci.Services
             .AddVeriErisimi(baglantiDizesi)
-            .AddIsKatmani();
+            .AddIsKatmani()
+            .AddYapayZeka(insaci.Configuration[GeminiAnahtariAdi], insaci.Configuration[ClaudeAnahtariAdi], insaci.Configuration[GeminiModeliAdi]);
 
         insaci.Services.AddSingleton<VeritabaniHazirlayici>();
 
@@ -56,6 +66,7 @@ internal static class UygulamaSunucusu
         insaci.Services.AddSingleton<Bildirimler>();
         insaci.Services.AddSingleton<SaatGostergesi>();
         insaci.Services.AddSingleton<IDosyaKaydedici, PencereDosyaKaydedici>();
+        insaci.Services.AddSingleton<IPano, PencerePanosu>();
 
         // Raporlar ekranı, kayıtlı her yazıcı için bir dışa aktarma düğmesi gösterir.
         insaci.Services.AddSingleton<IRaporYazici, ExcelRaporYazici>();
