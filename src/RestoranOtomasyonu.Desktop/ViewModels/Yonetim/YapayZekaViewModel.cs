@@ -158,7 +158,9 @@ public sealed partial class YapayZekaViewModel : SayfaViewModel
             if (await YurutAsync<YoneticiAsistani>(async asistan => yanit = await asistan.SorAsync(saglayici, _sohbet, soru)))
             {
                 _sohbet.AddRange(yanit!.YeniMesajlar);
-                var metin = yanit.KesildiMi ? $"{yanit.Metin}\n\n(Yanıt uzun olduğu için yarıda kesildi.)" : yanit.Metin;
+                // Sistem metni biçimlendirmeyi yasaklasa da model bazen **kalın** yazar; balonda işaretler görünmesin.
+                var temiz = yanit.Metin.Replace("**", string.Empty).Replace("__", string.Empty);
+                var metin = yanit.KesildiMi ? $"{temiz}\n\n(Yanıt uzun olduğu için yarıda kesildi.)" : temiz;
                 Balonlar.Add(new SohbetBalonu(
                     false,
                     string.IsNullOrWhiteSpace(metin) ? "(Boş yanıt geldi; soruyu yeniden sormayı deneyin.)" : metin,
