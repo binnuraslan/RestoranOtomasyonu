@@ -1,19 +1,43 @@
 # Restoran Otomasyonu
 
-Masa servisli bir restoran için masaüstü otomasyon uygulaması. Garsonların masa siparişlerini aldığı, mutfağın siparişleri hazırladığı, kasanın ödemeleri kapattığı ve yöneticinin menü, stok, rezervasyon ve raporları yönettiği bir sistem. Yapay zeka destekli yönetici asistanı ve menü önerisi içerir.
+Masa servisli bir restoran için masaüstü otomasyon uygulaması: **Ruh-i Revan** adlı Türk mutfağı restoranı. Garsonların masa siparişlerini aldığı, mutfağın siparişleri hazırladığı, kasanın ödemeleri kapattığı ve yöneticinin menü, stok, rezervasyon, personel ve raporları yönettiği bir sistem. Yapay zeka destekli yönetici asistanı, gün sonu değerlendirmesi ve garson menü önerisi içerir (Claude ve Gemini).
+
+![Salon planı](docs/ekranlar/02-salon.png)
 
 **Öğrenci:** Binnur Aslan – 250541084
 **Ders:** Nesne Tabanlı Programlama – Dönem Projesi
 
-> Proje geliştirme aşamasındadır.
+Yazılı rapor: [docs/Rapor.pdf](docs/Rapor.pdf) ([Word](docs/Rapor.docx))
+
+## Özellikler
+
+| Rol | Ekranlar |
+|---|---|
+| Garson | Salon planı (boş / dolu / rezerve / hesap bekleyen masalar), sipariş, mutfağa gönderme, not, iptal (yönetici onaylı), indirim (yönetici onaylı), masa taşıma, garson devri, hesap isteme, servis bekleyenler, yapay zeka menü önerisi |
+| Aşçı | Mutfak ekranı: bekleyen ve hazırlanan fişler, dokunarak ilerletme, geciken fişler, son dokunuşu geri alma |
+| Kasiyer | Açık hesaplar, nakit / kart ödeme, para üstü, eşit bölme, parça ödeme, indirim (yönetici onaylı), fiş önizleme |
+| Yönetici | Yukarıdakilerin hepsi; rezervasyonlar ve müşteriler, menü (fiyat geçmişi, reçete, alerjen), stok (giriş, fire, sayım, tedarikçi, kritik seviye uyarısı), personel, salon düzeni, işlem günlüğü, raporlar (grafikler, Excel ve PDF'e aktarma), yapay zeka asistanı |
+
+Diğer: rol tabanlı yetki, PBKDF2 ile saklanan parolalar ve giriş kilitleme, oturum zaman aşımı, açık ve koyu tema, dokunmatik ekrana uygun düğmeler, 5 saniyede bir kendiliğinden yenilenen ekranlar.
+
+| | |
+|---|---|
+| ![Sipariş ve menü önerisi](docs/ekranlar/04-menu-onerisi.png) | ![Mutfak](docs/ekranlar/05-mutfak.png) |
+| ![Kasa](docs/ekranlar/06-kasa.png) | ![Raporlar](docs/ekranlar/12-rapor-satis.png) |
+| ![Yapay zeka asistanı](docs/ekranlar/16-asistan.png) | ![Gün sonu değerlendirmesi](docs/ekranlar/17-gun-sonu.png) |
+
+Tüm ekran görüntüleri: [docs/ekranlar](docs/ekranlar).
 
 ## Kullanılan teknolojiler
 
-- C# / .NET 10, Avalonia UI
+- C# / .NET 10, Avalonia UI 12 (MVVM, CommunityToolkit.Mvvm), Avalonia DataGrid
 - JetBrains Rider
-- PostgreSQL 16 (Docker), Entity Framework Core
-- Claude API (yapay zeka özellikleri)
+- PostgreSQL 16 (Docker), Entity Framework Core 10 (Npgsql)
+- Yapay zeka: Anthropic Claude (resmi C# SDK, Claude Sonnet 5.5) ve Google Gemini (resmi Google.GenAI SDK, Gemini 3.5 Flash-Lite)
+- Grafikler: LiveCharts2; dışa aktarma: ClosedXML (Excel) ve QuestPDF (PDF)
 - xUnit (birim testleri)
+
+Ders föyü arayüz için DevExpress'i öngörüyordu; dersin hocasının izniyle onun yerine açık kaynak Avalonia kullanıldı.
 
 ## Mimari
 
@@ -24,7 +48,7 @@ Uygulama, sorumlulukları birbirinden ayıran katmanlı bir yapıdadır:
 | `RestoranOtomasyonu.Domain` | Varlık sınıfları, enum'lar, arayüzler (interface) ve özel istisnalar. Hiçbir katmana bağımlı değildir. |
 | `RestoranOtomasyonu.DataAccess` | EF Core `DbContext`, tablo yapılandırmaları, migration'lar ve repository uygulamaları |
 | `RestoranOtomasyonu.Business` | İş kuralları, doğrulama ve servisler. Yalnızca Domain'e bağımlıdır; veri erişimini arayüzler üzerinden kullanır. |
-| `RestoranOtomasyonu.AI` | Yapay zeka sağlayıcıları ve asistan araçları |
+| `RestoranOtomasyonu.AI` | Yapay zeka: sağlayıcıdan bağımsız sohbet modeli, Claude ve Gemini sağlayıcıları, yalnızca okuyan asistan araçları |
 | `RestoranOtomasyonu.Desktop` | Avalonia arayüzü (MVVM). Tüm katmanları bir araya getiren giriş noktası |
 | `RestoranOtomasyonu.Tests` | Birim testleri ve katman bağımlılığı kurallarını denetleyen mimari testleri |
 
@@ -45,8 +69,8 @@ Desktop ──► Business ──► Domain
 |---|---|
 | Kapsülleme | `private set` özellikler; `Siparis.KalemEkle()`, `Malzeme.Tuket()` gibi kural denetleyen metotlar; salt okunur koleksiyonlar |
 | Kalıtım | `Personel` → `Garson`, `Asci`, `Kasiyer`, `Yonetici`; `Odeme` → `NakitOdeme`, `KartOdeme`; `Varlik` → `DenetlenebilirVarlik` → `YumusakSilinebilirVarlik` |
-| Çok biçimlilik | Her personel türünün kendi `Yetkiler` kümesi; `Indirim.Hesapla()` (yüzde / tutar); `Odeme.FisAciklamasi()`; `Personel.Sil()` override |
-| Soyut sınıf ve arayüz | `Personel`, `Odeme`, `Indirim`, `Varlik`; `IDenetlenebilir`, `IYumusakSilinebilir` (açık arayüz uygulamasıyla) |
+| Çok biçimlilik | Her personel türünün kendi `Yetkiler` kümesi; `Indirim.Hesapla()` (yüzde / tutar); `Odeme.FisAciklamasi()`; `Personel.Sil()` override; `IYapayZekaSaglayici` (Claude / Gemini); `IRaporYazici` (Excel / PDF); `IAsistanAraci` (9 araç) |
+| Soyut sınıf ve arayüz | `Personel`, `Odeme`, `Indirim`, `Varlik`, `YapayZekaSaglayiciTemeli` (şablon metot); `IDepo<T>`, `IUnitOfWork`, `IRaporKaynagi`, `IDenetlenebilir`, `IYumusakSilinebilir` (açık arayüz uygulamasıyla) |
 | Değer nesnesi ve operatör aşırı yükleme | `Para` (`+`, `-`, `*`, karşılaştırma; negatif olamaz, TL biçiminde yazılır) |
 | Koleksiyonlar ve generic yapılar | `Dictionary` ile sipariş kalemi durum geçiş tablosu ve reçete malzeme ihtiyacı; `FrozenSet<Yetki>`; `IReadOnlyCollection<T>` |
 | İstisna yönetimi | `IsKuraliIstisnasi` temel sınıfından türeyen `StokYetersizIstisnasi`, `YetkisizIslemIstisnasi`, `RezervasyonCakismasiIstisnasi` vb. |
@@ -82,7 +106,7 @@ Gerekenler: .NET 10 SDK ve Docker.
    dotnet run --project src/RestoranOtomasyonu.Desktop
    ```
 
-Uygulama açılırken veritabanı tablolarını kendisi oluşturur (EF Core migration). Bağlantı dizesi eksikse,
+Uygulama açılırken veritabanı tablolarını ve rapor görünümlerini (view) kendisi oluşturur (EF Core migration). Bağlantı dizesi eksikse,
 Docker kapalıysa ya da parola yanlışsa hatanın nedenini ve çözüm komutunu gösterir.
 
 ### İlk açılış
@@ -114,6 +138,22 @@ Veritabanını sıfırlayıp ilk açılışı yeniden görmek için:
 docker compose down -v && docker compose up -d
 ```
 
+### Yapay zeka anahtarları (isteğe bağlı)
+
+Yapay zeka ekranları için en az bir anahtar gerekir; anahtar yoksa uygulama çalışır, yalnızca bu ekranlar kurulum bilgisini gösterir.
+Anahtarlar da user-secrets ile yalnızca sizin bilgisayarınızda tutulur:
+
+- **Gemini** (ücretsiz katman, kart gerekmez): [Google AI Studio](https://aistudio.google.com/apikey)'dan anahtar alın.
+- **Claude** (ücretli, önceden kredi yüklenir): [Anthropic Console](https://console.anthropic.com)'dan anahtar alın.
+
+```
+dotnet user-secrets set "YapayZeka:GeminiAnahtari" "<anahtar>" --project src/RestoranOtomasyonu.Desktop
+dotnet user-secrets set "YapayZeka:ClaudeAnahtari" "<anahtar>" --project src/RestoranOtomasyonu.Desktop
+```
+
+Gemini modeli isteğe bağlı olarak `YapayZeka:GeminiModeli` ayarıyla değiştirilebilir (varsayılan `gemini-3.5-flash-lite`).
+Yapay zekaya müşteri adı ve telefonu gönderilmez; asistan verileri yalnızca okur, hiçbir kaydı değiştiremez.
+
 ### Geliştirme
 
 Migration oluşturmak için gereken `dotnet-ef` aracı depodaki araç listesinde tanımlıdır:
@@ -128,3 +168,9 @@ dotnet ef migrations add MigrationAdi --project src/RestoranOtomasyonu.DataAcces
 ```
 dotnet test
 ```
+
+310 birim testi: Domain kuralları (sipariş, ödeme, indirim, stok, rezervasyon), iş servisleri (sahte depo ve sahte saatle), raporlar, yapay zeka katmanı (sahte sağlayıcıyla; ağa çıkmaz) ve katman bağımlılığı kuralları.
+
+## Yapay zeka araçlarının kullanımı
+
+Bu projenin kodunun büyük bölümü, Anthropic'in Claude Code aracıyla (Claude Opus 5.5 modeli) yazıldı. Konu, kapsam, ekran ve iş kuralı kararları, renk paleti ve teknoloji seçimleri öğrenciye aittir; her aşama ayrı bir dalda geliştirilip pull request olarak incelendi ve öğrenci tarafından birleştirildi. Yapay zekanın yazdığı commit'lerde `Co-Authored-By: Claude` satırı bulunur. Ayrıntılar yazılı raporun "Yapay zeka araçlarının kullanımı" bölümündedir.
