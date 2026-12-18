@@ -1,0 +1,29 @@
+# Ruh-i Revan – kurulumla gelen veritabanı (yalnızca PostgreSQL)
+# Parola kurulum sırasında bu bilgisayarda rastgele üretilir ve yanındaki .env dosyasına yazılır.
+# Başlatmak için: "Veritabanını başlat" kısayolu ya da bu klasörde: docker compose up -d --wait
+
+name: ruhirevan
+
+services:
+  postgres:
+    image: postgres:16
+    container_name: ruhirevan-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      TZ: Europe/Istanbul
+    ports:
+      # Yalnızca bu bilgisayardan erişilebilir
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - ruhirevan-veri:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  ruhirevan-veri:
