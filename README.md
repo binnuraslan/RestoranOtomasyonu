@@ -7,7 +7,7 @@ Masa servisli bir restoran için masaüstü otomasyon uygulaması: **Ruh-i Revan
 **Öğrenci:** Binnur Aslan – 250541084
 **Ders:** Nesne Tabanlı Programlama – Dönem Projesi
 
-Yazılı rapor: [docs/Rapor.pdf](docs/Rapor.pdf) ([Word](docs/Rapor.docx))
+Yazılı rapor: [docs/Rapor.pdf](docs/Rapor.pdf) ([Word](docs/Rapor.docx)) · Sunum: [docs/Sunum.pdf](docs/Sunum.pdf) · Örnek rapor çıktıları: [docs/ornek-ciktilar](docs/ornek-ciktilar)
 
 ## Özellikler
 
@@ -77,7 +77,26 @@ Desktop ──► Business ──► Domain
 
 Tüm NuGet paket sürümleri `Directory.Packages.props` dosyasında merkezi olarak, ortak derleme ayarları `Directory.Build.props` dosyasında tutulur.
 
-## Kurulum ve çalıştırma
+## Windows kurulum programı
+
+Uygulamayı kaynak koddan derlemeden kurmak için `RuhiRevan-Kurulum-<sürüm>.exe` kullanılır:
+
+1. [Docker Desktop](https://www.docker.com/products/docker-desktop/)'ı kurup açın.
+2. Kurulum programını çalıştırın (yönetici izni gerekmez). Program dijital imzalı olmadığı için Windows SmartScreen uyarı verirse "Ek bilgi → Yine de çalıştır" seçin.
+3. Son sayfada "Veritabanını şimdi başlat" işaretli kalsın. İlk seferde PostgreSQL görüntüsü indirilir.
+4. Masaüstündeki "Ruh-i Revan" kısayoluyla uygulamayı açın.
+
+Kurulum programı veritabanı parolasını kurulum sırasında rastgele üretir ve yalnızca o bilgisayara yazar; dosyanın içinde parola ya da anahtar yoktur. Yapay zeka anahtarları isteğe bağlı olarak `%APPDATA%\Microsoft\UserSecrets\ruhirevan-restoran-otomasyonu\secrets.json` dosyasına eklenir. Kaldırma işlemi veritabanını da siler.
+
+Kurulum programını üretmek için (macOS ya da Linux; .NET 10 SDK ve [NSIS](https://nsis.sourceforge.io) gerekir, macOS'te `brew install makensis`):
+
+```
+kurulum/olustur.sh 1.0.0
+```
+
+Çıktı `kurulum/cikti/RuhiRevan-Kurulum-1.0.0.exe` dosyasıdır; uygulama .NET çalışma ortamıyla birlikte (self-contained) paketlenir.
+
+## Kaynak koddan kurulum ve çalıştırma
 
 Gerekenler: .NET 10 SDK ve Docker.
 
