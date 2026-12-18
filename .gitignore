@@ -485,3 +485,6 @@ $RECYCLE.BIN/
 # Gizli bilgiler (.env yukarıda zaten hariç): yerel bağlantı dizeleri ve ayarlar
 appsettings.*.local.json
 *.local.json
+
+# Kurulum programı çıktıları (kurulum/olustur.sh)
+kurulum/cikti/

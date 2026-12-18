@@ -1,0 +1,66 @@
+@startuml kullanim-durumu
+!include ortak.iuml
+left to right direction
+skinparam packageStyle rectangle
+
+actor Garson
+actor "Aşçı" as Asci
+actor Kasiyer
+actor "Yönetici" as Yonetici
+actor "Yapay zeka\nsağlayıcısı\n(Claude / Gemini)" as YZ
+
+rectangle "Ruh-i Revan Restoran Otomasyonu" {
+  usecase "Giriş yap /\nparola değiştir" as UC_Giris
+  usecase "Masa aç" as UC_MasaAc
+  usecase "Siparişe ürün ekle" as UC_Siparis
+  usecase "Menü önerisi al" as UC_Oneri
+  usecase "Mutfağa gönder\n(stok düşülür)" as UC_Gonder
+  usecase "Servis et,\nhesap iste" as UC_Servis
+  usecase "Masa değiştir" as UC_MasaDegistir
+  usecase "İptal, indirim,\ngarson devri" as UC_Iptal
+  usecase "Rezervasyon ve\nmüşteri yönet" as UC_Rez
+  usecase "Mutfak fişini ilerlet" as UC_Mutfak
+  usecase "Ödeme al\n(nakit / kart / bölünmüş)" as UC_Odeme
+  usecase "Fiş görüntüle" as UC_Fis
+  usecase "Yönetici onayı ver" as UC_Onay
+  usecase "Menü ve reçete yönet" as UC_Menu
+  usecase "Stok, tedarikçi,\nsayım ve fire" as UC_Stok
+  usecase "Personel ve\nsalon düzeni yönet" as UC_Personel
+  usecase "Raporlar,\nExcel / PDF çıktısı" as UC_Rapor
+  usecase "Yapay zeka asistanı,\ngün sonu yorumu" as UC_Asistan
+  usecase "İşlem günlüğünü incele" as UC_Gunluk
+}
+
+Garson -- UC_Giris
+Garson -- UC_MasaAc
+Garson -- UC_Siparis
+Garson -- UC_Gonder
+Garson -- UC_Servis
+Garson -- UC_MasaDegistir
+Garson -- UC_Iptal
+Garson -- UC_Rez
+Kasiyer -- UC_Rez
+Kasiyer -- UC_Odeme
+Asci -- UC_Mutfak
+
+UC_Onay -- Yonetici
+UC_Menu -- Yonetici
+UC_Stok -- Yonetici
+UC_Personel -- Yonetici
+UC_Rapor -- Yonetici
+UC_Asistan -- Yonetici
+UC_Gunluk -- Yonetici
+
+UC_Siparis <.. UC_Oneri : <<extend>>
+UC_Odeme <.. UC_Fis : <<extend>>
+UC_Iptal ..> UC_Onay : <<include>>
+UC_Oneri -- YZ
+UC_Asistan -- YZ
+
+note bottom of Yonetici
+  Yönetici aktörü Garson, Aşçı ve
+  Kasiyer aktörlerinin genellemesidir:
+  onların tüm kullanım durumlarını
+  da yürütebilir.
+end note
+@enduml

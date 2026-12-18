@@ -1,0 +1,44 @@
+@startuml siralama-mutfak
+!include ortak.iuml
+skinparam maxMessageSize 170
+autonumber "<b>0."
+actor Garson
+participant ":SiparisViewModel" as SVM
+participant ":SiparisServisi" as SS
+participant ":Siparis" as S
+participant ":Malzeme" as M
+participant ":RestoranDbContext" as DB
+database "PostgreSQL" as PG
+
+Garson -> SVM : "Mutfağa gönder"
+activate SVM
+SVM -> SS : MutfagaGonderAsync(siparisId)
+activate SS
+SS -> SS : PersonelAsync(Yetki.SiparisYonetimi)
+SS -> DB : siparişi reçete ve malzemeleriyle yükle
+DB -> PG : SELECT
+SS -> S : MutfagaGonder(zaman)
+activate S
+loop gönderilecek her kalem
+  S -> S : Urun.MalzemeIhtiyaci(adet) topla
+end
+alt bir malzeme yetersiz
+  S --> SS : StokYetersizIstisnasi
+  SS --> SVM : istisna
+  SVM --> Garson : "Stok yetersiz" uyarısı
+else tüm malzemeler yeterli
+  loop her kalemin her malzemesi
+    S -> M : Tuket(miktar, zaman, açıklama, kalem)
+    M -> M : stok hareketi ekle
+  end
+  S -> S : kalemler MutfakSirasinda
+  S --> SS : gönderilen kalemler
+  deactivate S
+  SS -> DB : KaydetAsync()
+  DB -> PG : UPDATE / INSERT (tek işlem)
+  SS --> SVM : SiparisDetayi
+  deactivate SS
+  SVM --> Garson : adisyon yenilenir
+  deactivate SVM
+end
+@enduml

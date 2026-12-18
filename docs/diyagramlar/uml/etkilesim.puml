@@ -1,0 +1,33 @@
+@startuml etkilesim
+!include ortak.iuml
+skinparam ActivityBackgroundColor #ffffff
+skinparam ActivityBorderThickness 1.5
+
+start
+:<b>ref</b> Giriş yap;
+:<b>ref</b> Masa aç  //(MasaAcAsync)//;
+repeat
+  :<b>ref</b> Ürün ekle  //(KalemEkleAsync)//;
+  if (Öneri?) then (evet)
+    :<b>ref</b> Menü önerisi  //(IYapayZekaSaglayici)//;
+  endif
+repeat while (Başka ürün?) is (evet) not (hayır)
+:<b>sd</b> Mutfağa gönder  //(Şekil 2.6)//;
+if (Stok yeterli mi?) then (hayır)
+  :<b>ref</b> Stok yetersiz uyarısı;
+  stop
+else (evet)
+endif
+fork
+  :<b>ref</b> Mutfakta hazırla;
+fork again
+  :<b>ref</b> İptal / indirim
+  //(yönetici onayıyla)//;
+end fork
+:<b>ref</b> Servis et, hesap iste;
+repeat
+  :<b>sd</b> Ödeme al  //(Şekil 2.7)//;
+repeat while (Kalan > 0?) is (evet) not (hayır)
+:<b>ref</b> Sipariş kapanır, masa boşalır;
+stop
+@enduml

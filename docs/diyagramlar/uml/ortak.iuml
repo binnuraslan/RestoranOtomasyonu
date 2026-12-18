@@ -1,0 +1,24 @@
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 14
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam ArrowColor #333333
+skinparam ArrowFontSize 12
+skinparam ActorBorderColor #5e1a28
+skinparam ActorBackgroundColor #f3e6e8
+skinparam UsecaseBorderColor #5e1a28
+skinparam UsecaseBackgroundColor #fbf6f6
+skinparam RectangleBorderColor #333333
+skinparam PackageBorderColor #333333
+skinparam ActivityBorderColor #5e1a28
+skinparam ActivityBackgroundColor #fbf6f6
+skinparam ActivityDiamondBorderColor #5e1a28
+skinparam ActivityDiamondBackgroundColor #ffffff
+skinparam SwimlaneTitleFontStyle bold
+skinparam ParticipantBorderColor #5e1a28
+skinparam ParticipantBackgroundColor #fbf6f6
+skinparam SequenceLifeLineBorderColor #888888
+skinparam SequenceGroupBorderColor #5e1a28
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam NoteBorderColor #999999
+skinparam NoteBackgroundColor #fffdf3

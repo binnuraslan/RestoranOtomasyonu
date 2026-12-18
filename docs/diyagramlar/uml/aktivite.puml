@@ -1,0 +1,57 @@
+@startuml aktivite
+!include ortak.iuml
+title Masa açılışından ödemeye sipariş akışı
+
+|Garson|
+start
+:Boş masayı kişi
+sayısıyla aç;
+|Sistem|
+:Sipariş oluştur,
+masa **dolu**;
+|Garson|
+repeat
+  :Ürün ekle
+  (not, adet);
+  if (Öneri istendi mi?) then (evet)
+    |Sistem|
+    :Yapay zeka
+    3 ürün önerir;
+    |Garson|
+  else (hayır)
+  endif
+repeat while (Başka ürün?) is (evet) not (hayır)
+:Mutfağa gönder;
+|Sistem|
+if (Stok yeterli mi?) then (evet)
+  :Stoktan düş,
+  kalemleri mutfağa al;
+else (hayır)
+  :Hiçbirini gönderme,
+  "Stok yetersiz" uyarısı;
+  stop
+endif
+|Aşçı|
+:Ürünü **hazırlanıyor**,
+sonra **hazır** yap;
+|Garson|
+:Servis et,
+hesap iste;
+|Kasiyer|
+repeat
+  :Ödeme türü
+  ve tutarı gir;
+  |Sistem|
+  if (Tutar > kalan?) then (evet)
+    :Reddet;
+  else (hayır)
+    :Kaydet, para
+    üstünü hesapla;
+  endif
+  |Kasiyer|
+repeat while (Kalan > 0?) is (evet) not (hayır)
+|Sistem|
+:Siparişi kapat,
+masa **boş**;
+stop
+@enduml
