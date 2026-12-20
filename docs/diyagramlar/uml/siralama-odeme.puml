@@ -1,0 +1,36 @@
+@startuml siralama-odeme
+!include ortak.iuml
+skinparam maxMessageSize 170
+autonumber "<b>0."
+actor Kasiyer
+participant ":KasaViewModel" as KVM
+participant ":OdemeServisi" as OS
+participant ":Siparis" as S
+participant ":RestoranDbContext" as DB
+database "PostgreSQL" as PG
+
+Kasiyer -> KVM : tutar, "Nakit ödeme al"
+activate KVM
+KVM -> OS : NakitOdemeAlAsync(siparisId, tutar, alınan)
+activate OS
+OS -> OS : PersonelAsync(Yetki.OdemeAlma)
+OS -> S : OdemeAl(new NakitOdeme(...))
+activate S
+alt tutar > kalan tutar
+  S --> OS : OdemeTutariAsildiIstisnasi
+  OS --> KVM : istisna
+  KVM --> Kasiyer : hata mesajı
+else ödeme geçerli
+  S -> S : ödemeyi ekle
+  opt kalan tutar sıfırlandı
+    S -> S : Bitir(Kapandi): masa boşalır
+  end
+  deactivate S
+  OS -> DB : KaydetAsync()
+  DB -> PG : INSERT odemeler\n(tetikleyici: toplam hesabı aşamaz)
+  OS --> KVM : OdemeSonucu (para üstü)
+  deactivate OS
+  KVM --> Kasiyer : para üstü ve kalan tutar
+  deactivate KVM
+end
+@enduml
