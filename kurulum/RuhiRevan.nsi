@@ -35,7 +35,9 @@ BrandingText "${UZUN_AD} ${SURUM}"
 !insertmacro MUI_PAGE_INSTFILES
 
 !define MUI_FINISHPAGE_TITLE "Kurulum tamamlandı"
-!define MUI_FINISHPAGE_TEXT "${UZUN_AD} kuruldu.$\r$\n$\r$\nUygulamayı açmadan önce veritabanının çalışıyor olması gerekir. Docker Desktop açıkken aşağıdaki kutu işaretliyse veritabanı şimdi başlatılır; daha sonra Başlat menüsündeki $\"Ruh-i Revan veritabanını başlat$\" kısayolunu kullanabilirsiniz."
+; Onay kutuları varken metin alanı 5 satırla sınırlı; büyük alan 7 satır verir.
+!define MUI_FINISHPAGE_TEXT_LARGE
+!define MUI_FINISHPAGE_TEXT "${UZUN_AD} kuruldu.$\r$\n$\r$\nUygulama, veritabanı çalışırken açılmalıdır. Docker Desktop açıksa aşağıdaki kutu veritabanını şimdi başlatır; daha sonra Başlat menüsündeki $\"Ruh-i Revan veritabanını başlat$\" kısayolu kullanılır."
 !define MUI_FINISHPAGE_RUN "$INSTDIR\veritabanini-baslat.cmd"
 !define MUI_FINISHPAGE_RUN_TEXT "Veritabanını şimdi başlat"
 !define MUI_FINISHPAGE_SHOWREADME "$INSTDIR\RestoranOtomasyonu.Desktop.exe"
